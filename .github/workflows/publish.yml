@@ -35,7 +35,7 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then
             echo "on=yes" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::The site builds, but GitHub Pages is off. A repository admin can turn it on: Settings > Pages > Source > GitHub Actions. Then run this workflow again."
+            echo "::notice::The site builds, but GitHub Pages is off. Sign in as the repository owner to turn it on: Settings > Pages > Source > GitHub Actions. Then run this workflow again."
           fi
       - uses: actions/upload-pages-artifact@v5
         with:

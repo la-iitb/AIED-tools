@@ -60,4 +60,4 @@ node check.js    # checks the links inside the site
 | `build.js` | The page layouts, and the text of the ITNA and Tactic Finder pages |
 | `.github/workflows/` | Builds and publishes the site after every change |
 
-GitHub Pages must be set to **Settings > Pages > Source > GitHub Actions**. Only a repository admin can change that.
+GitHub Pages must be set to **GitHub Actions** under [Settings > Pages > Source](https://github.com/la-iitb/AIED-tools/settings/pages). Only the `la-iitb` account can change that. After turning it on, open [Publish site](https://github.com/la-iitb/AIED-tools/actions/workflows/publish.yml) and click **Run workflow** once.
