@@ -1,0 +1,59 @@
+# TOOLS
+# Each entry is a few "Field: value" lines. Leave a blank line between entries.
+# Lines starting with # are notes and never appear on the site.
+#
+# Tools with a Picture get a large entry on the home page and the Tools page.
+# Tools without one are listed under "Also from the lab's papers".
+#
+# To add a tool, copy the lines below, remove the # signs and fill them in.
+#
+# Name: Tool name
+# Summary: One sentence on what it does.
+# Link: https://...
+# Picture: tool-name.png
+# Show: yes
+#
+# Picture is a file in static/img/. Year is the year of the paper, for tools without a picture.
+# Show: no hides a tool from the whole site.
+
+Name: ITNA
+Summary: Shows how long learners spent in each behaviour, when it happened and what came next, together in one network figure.
+Link: itna.html
+Picture: itna-sample.svg
+Show: yes
+
+Name: Tactic Finder
+Summary: Finds the moments when each learner changes learning tactic, and the tactics that learners share. Early version.
+Link: tactic-finder.html
+Picture: tactic-finder.png
+Show: yes
+
+Name: QUAiL
+Summary: A web-based qualitative analysis tool for textual data
+Link: https://library.apsce.net/index.php/ICCE/article/view/6049
+Year: 2025
+Show: yes
+
+Name: Vid2Log
+Summary: Turns screen recordings into structured activity logs with machine learning
+Link: https://library.apsce.net/index.php/ICCE/article/view/6048
+Year: 2025
+Show: yes
+
+Name: EmotiCon
+Summary: Context-aware feedback on emotional delivery, for public speaking training
+Link: https://library.apsce.net/index.php/ICCE/article/view/6003
+Year: 2025
+Show: yes
+
+Name: DLOT
+Summary: An open-source application to assist human observers
+Link: https://doi.org/10.58459/icce.2023.1019
+Year: 2023
+Show: yes
+
+Name: PyGuru
+Summary: A programming environment that helps measure cognitive engagement
+Link: publications.html?q=PyGuru
+Year: 2022
+Show: yes

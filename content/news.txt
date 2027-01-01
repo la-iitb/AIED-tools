@@ -1,0 +1,30 @@
+# NEWS
+# Each entry is a few "Field: value" lines. Leave a blank line between entries.
+# Lines starting with # are notes and never appear on the site.
+#
+# To add news, copy the lines below to the top of the list, remove the # signs and fill them in.
+# The home page shows the first 5 entries. Older ones can stay here. Link can be left out.
+#
+# When: January 2027
+# Text: One or two sentences about what happened.
+# Link: https://...
+
+When: October 2026
+Text: Schools in Mumbai are invited to join CELLA, a global study on how generative AI can help students write better essays and regulate their own learning.
+Link: https://www.linkedin.com/feed/update/urn:li:activity:7514368965671038976
+
+When: September 2026
+Text: Prof. Ramkumar Rajendran received the C1973 Faculty Award for Research Excellence 2026 and the Departmental Award for Excellence in Teaching.
+Link: https://www.linkedin.com/feed/update/urn:li:activity:7506008263189168128
+
+When: July 2026
+Text: Dr. Debarshi Nath defended his PhD on capturing how self-regulated learning unfolds over time.
+Link: https://www.linkedin.com/feed/update/urn:li:activity:7480575552484057088
+
+When: July 2026
+Text: Sachan, Samarth and Chandrangsu completed their M.Tech thesis presentations.
+Link: https://www.linkedin.com/feed/update/urn:li:ugcPost:7480561626375671808
+
+When: April 2026
+Text: The lab was granted a patent for “Adaptive Support in Immersive Virtual Environments”, which uses learner data from virtual reality to support learners in real time.
+Link: https://www.linkedin.com/feed/update/urn:li:activity:7450427174903291904

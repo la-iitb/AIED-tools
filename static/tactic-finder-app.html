@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactic Finder</title>
+<meta name="description" content="Find when each learner changes learning tactic, and which tactics learners share. Runs entirely in your browser.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F8;--panel:#FFFFFF;--ink:#1B1F27;--muted:#5C6371;--line:#DADEE5;--track:#E7EAEF;--accent:#4B3FB5;--on-accent:#FFFFFF;--accent-soft:#ECEAFB;--danger:#B42318;--warn:#8A5A00;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13151A;--panel:#1B1E25;--ink:#E8EAEE;--muted:#9CA3AF;--line:#2D323C;--track:#2A2F39;--accent:#A497FF;--on-accent:#16132E;--accent-soft:#2A2748;--danger:#F97066;--warn:#E3B341;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13151A;--panel:#1B1E25;--ink:#E8EAEE;--muted:#9CA3AF;--line:#2D323C;--track:#2A2F39;--accent:#A497FF;--on-accent:#16132E;--accent-soft:#2A2748;--danger:#F97066;--warn:#E3B341;color-scheme:dark}
+:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding:0 20px 40px}
+h1{font-size:26px;line-height:1.2;font-weight:600;margin:0;letter-spacing:-0.01em}
+h1:focus{outline:none}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.lede{margin:6px 0 0;color:var(--muted)}
+.eyebrow{margin:0 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.appbar .in{max-width:1380px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{display:block;font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
+.brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.steps{display:flex;gap:2px;margin-left:auto}
+.steps button{display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:999px;padding:5px 11px 5px 6px;font-size:13.5px;color:var(--muted)}
+.steps button i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-size:12px;font-weight:600}
+.steps button[aria-current="step"]{background:var(--accent-soft);color:var(--ink)}
+.steps button[aria-current="step"] i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.steps button:disabled{opacity:.45;cursor:default}
+.steps button:not(:disabled):not([aria-current]):hover{color:var(--ink)}
+@media (max-width:700px){.steps .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.steps button{padding:5px}.brand small{display:none}.brand b{font-size:15px}}
+@media (max-width:1000px){.brand small{display:none}.brand b{white-space:normal;max-width:11em}}
+
+/* controls */
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,.filebtn{font:inherit;font-size:14px;line-height:1.3;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--muted)}
+.primary,button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.primary:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.btn-lg{font-size:15px;padding:9px 18px;border-radius:8px}
+.filebtn{position:relative;display:inline-block}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sitelink{color:var(--accent);font-size:13.5px;font-weight:600;text-decoration:none}
+.sitelink:hover{text-decoration:underline;text-underline-offset:3px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.status{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.status.err{color:var(--danger)}
+textarea{display:block;width:100%;min-height:170px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px}
+select,input[type=number]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.f small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.f>select,.f>input{min-width:0}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:9px 0}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.check small{display:block;color:var(--muted);font-size:12px}
+input[type=range]{accent-color:var(--accent)}
+
+/* step 1: start */
+.hero{max-width:780px;margin:44px auto 28px;text-align:center}
+.hero h1{font-size:clamp(28px,4.6vw,42px);line-height:1.1;letter-spacing:-0.02em}
+.hero .lede{font-size:17px;margin-top:12px}
+.start-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;max-width:1100px;margin:0 auto;align-items:start}
+@media (max-width:880px){.start-grid{grid-template-columns:minmax(0,1fr)}}
+.drop{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:40px 24px 30px;text-align:center;transition:border-color .15s,background-color .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop .ico{display:block;width:52px;height:52px;margin:0 auto 12px;color:var(--accent)}
+.drop h2{font-size:20px;margin:0 0 4px}
+.drop>.hint{font-size:14px;margin:0 auto;max-width:44ch}
+.drop>.row{justify-content:center;margin-top:18px}
+.drop .or{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.drop .status{margin-top:14px}
+.paste{margin-top:20px;text-align:left}
+.paste label{display:block}
+.need table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:2px}
+.need th,.need td{text-align:left;vertical-align:top;padding:7px 6px 7px 0;border-top:1px solid var(--line)}
+.need th{font-weight:600;white-space:nowrap;padding-right:12px}
+.need td span{display:block;color:var(--muted);font-size:12.5px}
+.req{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1100px;margin:18px auto 0}
+@media (max-width:880px){.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.features{grid-template-columns:minmax(0,1fr)}.feat{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px}.feat svg{grid-row:span 2;margin:2px 0 0}}
+.feat svg{display:block;width:44px;height:32px;margin-bottom:8px;color:var(--ink)}
+.feat b{display:block;font-size:14.5px;font-weight:600}
+.feat p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.privacy{display:flex;gap:8px;align-items:flex-start;justify-content:center;max-width:1100px;margin:22px auto 0;font-size:13.5px;color:var(--muted);text-align:left}
+.privacy svg{flex:none;width:16px;height:16px;margin-top:2px}
+
+/* step 2: check */
+.stage-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin:28px 0 16px}
+.stage-head .row{margin-top:0}
+.check-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:980px){.check-grid{grid-template-columns:minmax(0,1fr)}}
+.ck-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:1100px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.maps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.maps label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600}
+.maps label small{font-weight:400;color:var(--muted);font-size:12px}
+.maps select{font-weight:400}
+.maps label.miss select{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.unitrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13.5px}
+.unitrow select{width:auto}
+.tag{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11.5px;font-weight:600;vertical-align:1px}
+.tablewrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+table.pv{border-collapse:collapse;min-width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+table.pv th,table.pv td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.pv th{position:sticky;top:0;background:var(--bg);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;font-weight:600}
+table.pv tbody tr:last-child td{border-bottom:0}
+table.pv .off{color:var(--muted);font-weight:400}
+table.pv .ln{color:var(--muted);font-weight:400;text-align:right}
+table.pv tr.bad td{color:var(--danger);background:transparent}
+table.pv tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.tile b{display:block;font-size:22px;font-weight:600;line-height:1.2}
+.tile span{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip span{color:var(--muted)}
+.warns{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.warns li{display:flex;gap:9px;font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.warns li svg{flex:none;width:16px;height:16px;margin-top:2px}
+.warns li.warn svg{color:var(--warn)}
+.warns li.info svg{color:var(--muted)}
+.warns li.ok svg{color:var(--accent)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+/* ---- Tactic Finder additions ---- */
+.codes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:360px;overflow:auto}
+.codes li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+input[type=text]{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 8px;width:100%;min-width:0}
+.codes input[type=checkbox]{accent-color:var(--accent)}
+.codes .n{font-size:12px;color:var(--muted);min-width:3em;text-align:right}
+.codes li.off input[type=text]{color:var(--muted);text-decoration:line-through}
+.stage{padding-top:1px}
+.bar-actions{display:flex;gap:8px}
+.progress{max-width:560px;margin:80px auto;text-align:center}
+.pbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin:18px 0 10px}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.layout{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+@media (max-width:1040px){.layout{grid-template-columns:minmax(0,1fr)}}
+.main{padding:0 0 16px;min-width:0}
+.tabs{display:flex;padding:4px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.tabs button{flex:0 0 auto;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 12px 9px;margin-bottom:-1px;color:var(--muted);white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.view{padding:14px 18px 0}
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px;font-size:14px}
+.vhead select{width:auto}
+.vhead .sp{margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 12px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i,.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.figbox{position:relative;overflow-x:auto}
+.figbox svg{display:block;width:100%;min-width:620px;height:auto}
+.figbox [data-tip]{cursor:default}
+.figbox [data-go]{cursor:pointer}
+#tip{position:fixed;z-index:30;pointer-events:none;max-width:300px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:8px 11px;font-size:13px;line-height:1.4;white-space:pre-line}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.card .nm{display:flex;align-items:center;gap:8px}
+.card .nm input{font-weight:600;font-size:15px}
+.card p{margin:8px 0;font-size:13.5px;color:var(--muted)}
+.card h3,.view h3{font-size:13.5px;font-weight:600;margin:14px 0 6px}
+.card svg{display:block;width:100%;height:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+table.t th,table.t td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.on td{background:var(--accent-soft);font-weight:600}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.side h2{margin-top:2px}
+.side details>summary{cursor:pointer;font-size:14px;font-weight:600;margin:14px 0 4px}
+.side hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.stale{padding:8px 10px;border-radius:8px;background:var(--accent-soft);font-size:13.5px;margin:10px 0 0}
+details.menu{position:relative}
+details.menu>summary{list-style:none;cursor:pointer;font-size:14px;border-radius:6px;padding:7px 14px;background:var(--accent);color:var(--on-accent)}
+details.menu>summary::-webkit-details-marker{display:none}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px}
+.menu-pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px}
+.menu-pop button:hover{background:var(--accent-soft)}
+.menu-pop small{display:block;color:var(--muted);font-size:12px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:640px;padding:22px 24px;font-size:14px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog pre{white-space:pre-wrap;font-size:11.5px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<header class="appbar"><div class="in">
+  <a class="brand" href="#" id="home" aria-label="Tactic Finder, start page">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="11" width="7" height="10" rx="2" fill="#6a4ce2"/><rect x="11" y="11" width="11" height="10" rx="2" fill="#00b894"/><rect x="24" y="11" width="6" height="10" rx="2" fill="#f47230"/></svg>
+    <span><b>Tactic Finder</b><small>When learners change tactic, and to what</small></span></a>
+  <nav class="steps" aria-label="Steps">
+    <button data-go-stage="start" aria-current="step"><i>1</i><span class="lbl">Upload</span></button>
+    <button data-go-stage="check" disabled><i>2</i><span class="lbl">Check</span></button>
+    <button data-go-stage="explore" disabled><i>3</i><span class="lbl">Explore</span></button>
+  </nav>
+  <div class="bar-actions"><button id="about-btn">About</button></div>
+</div></header>
+
+<main class="wrap">
+<section class="stage" id="stage-start">
+  <div class="hero"><h1 tabindex="-1">Find when learners change tactic</h1>
+    <p class="lede">Load a coded log of what learners did. The tool splits each learner’s session where their behaviour changes, then finds the tactics learners share.</p></div>
+  <div class="start-grid">
+    <div class="drop" id="drop">
+      <h2>Drop your log file here</h2>
+      <p class="hint">CSV, TSV or semicolon-separated text with a header row. It is read in this browser tab and never uploaded.</p>
+      <div class="row"><label class="filebtn primary btn-lg">Choose file<input type="file" id="file" accept=".csv,.tsv,.txt" aria-label="Choose a log file"></label>
+        <button class="btn-lg" id="paste-toggle" aria-expanded="false">Paste rows</button></div>
+      <p class="or">No data yet? <button class="linkbtn" id="sample">Try the sample</button> (16 made-up learners).</p>
+      <p class="status err" id="start-msg" role="alert" hidden></p>
+      <div class="paste" id="paste" hidden><label for="data" class="hint">Paste rows from a spreadsheet, header row first.</label>
+        <textarea id="data" spellcheck="false" placeholder="learner,behaviour,start&#10;S01,Planning,09:00:00&#10;S01,Monitoring,09:02:40"></textarea>
+        <div class="row"><button class="primary" id="paste-go">Check data</button></div></div>
+    </div>
+    <div class="panel need"><h2>What your file needs</h2>
+      <p class="hint" style="margin:0 0 6px">One row per event. ITNA logs open here too.</p>
+      <table>
+        <tr><th scope="row">learner</th><td>A pseudonymous ID<span>e.g. S01</span></td><td class="req">Required</td></tr>
+        <tr><th scope="row">behaviour</th><td>The code<span>e.g. Planning, Re-reading</span></td><td class="req">Required</td></tr>
+        <tr><th scope="row">start</th><td>When it happened<span>Minutes, 12:30 (mm:ss), 09:12:30 or a date and time</span></td><td class="req">Required</td></tr>
+        <tr><th scope="row">group</th><td>A class or condition</td><td class="req">Optional</td></tr>
+      </table>
+      <p class="hint">Works best with detailed logs: at least 100 events per learner, and about 4 to 12 different behaviours.</p></div>
+  </div>
+  <p class="privacy"><span>Nothing you load leaves your device. The page only fetches its font from Google Fonts. Use pseudonymous IDs with real student data.</span></p>
+</section>
+
+<section class="stage" id="stage-check" hidden>
+  <div class="stage-head"><div><p class="eyebrow">Step 2 of 3</p><h1 tabindex="-1">Check how your data was read</h1><p class="lede" id="src-name"></p></div>
+    <div class="row"><button id="back">Choose another file</button><button class="primary btn-lg" id="run">Find tactics</button></div></div>
+  <p class="status" id="status" role="status"></p>
+  <div class="check-grid">
+    <div class="panel"><h2>Columns</h2><div class="maps">
+      <label>Learner<select id="map-learner"></select></label><label>Behaviour<select id="map-behaviour"></select></label>
+      <label>Start<select id="map-start"></select></label><label><span>Group <small>(optional)</small></span><select id="map-group"></select></label></div>
+      <label class="unitrow" id="unit-row" hidden>Plain numbers in the time column are in <select id="map-unit"><option value="min">minutes</option><option value="s">seconds</option><option value="ms">milliseconds</option><option value="h">hours</option></select></label>
+      <label class="unitrow">Use only the first <input type="number" id="cutoff" min="1" style="width:90px" placeholder="all"> minutes of each learner’s session</label>
+      <h2 style="margin-top:20px">First rows</h2><div class="tablewrap"><table class="pv" id="preview"></table></div></div>
+    <div class="ck-side">
+      <div class="panel"><h2>Summary</h2><div class="tiles" id="tiles"></div>
+        <h2 style="margin:16px 0 4px">Behaviours</h2><p class="hint" style="margin:0 0 8px">Rename a code, give two codes the same name to merge them, or untick one to leave its events out.</p>
+        <ul class="codes" id="codes"></ul></div>
+      <div class="panel"><h2>Before you run</h2><ul class="warns" id="warns"></ul></div></div>
+  </div>
+</section>
+
+<section class="stage" id="stage-run" hidden><div class="progress"><h1 tabindex="-1" id="run-title">Finding tactics…</h1><div class="pbar"><i id="pfill"></i></div><p class="lede" id="pmsg" role="status"></p><div class="row" style="justify-content:center"><button id="cancel">Cancel</button></div></div></section>
+
+<section class="stage" id="stage-explore" hidden>
+  <div class="stage-head"><div><h1 tabindex="-1" id="ds-name"></h1><p class="lede" id="ds-sum"></p></div>
+    <details class="menu" id="export"><summary>Export</summary><div class="menu-pop">
+      <button data-x="png">Figure as PNG<small>The chart in the open tab</small></button><button data-x="svg">Figure as SVG<small>For editing or print</small></button>
+      <button data-x="seg">Tactic segments (CSV)<small>One row per spell, with start and end</small></button>
+      <button data-x="itna">Open in ITNA (CSV)<small>Tactics as behaviours, ready for ITNA</small></button>
+      <button data-x="ev">Labelled events (CSV)<small>Every event with its tactic</small></button>
+      <button data-x="set">Settings and scores (JSON)<small>What you need to repeat this run</small></button></div></details></div>
+  <div class="layout">
+    <div class="panel main"><div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="one">One learner</button><button role="tab" data-tab="all">All learners</button><button role="tab" data-tab="tac">Tactics</button><button role="tab" data-tab="num">How many tactics?</button><button role="tab" data-tab="chk">Boundary check</button></div>
+      <div class="view" id="view"></div></div>
+    <aside class="panel side" aria-label="Settings">
+      <h2>Number of tactics</h2>
+      <div class="f"><label for="k">Show<small id="k-note"></small></label><select id="k"></select></div>
+      <hr><h2>Finding the changes</h2>
+      <div class="f"><label for="beta">Switching penalty<small>Higher gives fewer, longer spells</small></label><input type="number" id="beta" min="0" step="10"></div>
+      <details><summary>More settings</summary>
+        <div class="f"><label for="w">Window<small>Events looked at together</small></label><input type="number" id="w" min="1" max="6"></div>
+        <div class="f"><label for="lambda">Sparsity<small>Higher keeps fewer links</small></label><input type="number" id="lambda" min="0.01" max="1" step="0.01"></div>
+        <div class="f"><label for="ks">States per learner<small>Before tactics are shared</small></label><select id="ks"><option value="0">Automatic</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+        <div class="f"><label for="score">Automatic choice<small>Score used to pick states</small></label><select id="score"><option value="bic">Standard BIC</option><option value="bicRef">Original TICC</option></select></div>
+        <div class="f"><label for="smooth">Smoothing<small>Moving average, in events; 1 is off</small></label><input type="number" id="smooth" min="1" max="20"></div>
+        <button class="linkbtn" id="reset">Back to defaults</button></details>
+      <p class="stale" id="stale" hidden>Settings changed. Run again to update the results.</p>
+      <div class="row"><button id="rerun">Run again</button></div>
+    </aside>
+  </div>
+</section>
+</main>
+<div id="tip" hidden></div>
+<dialog id="about"><h2>About this tool</h2>
+  <p><b>Early version.</b> It follows the method in an unpublished manuscript on detecting self-regulated learning tactics: TICC splits each learner’s timeline, then K-Means groups the spells across learners.</p>
+  <p><b>What the figures can tell you.</b> Tactics are patterns the method found, so their names are yours to give. The results depend on the switching penalty and on how many events each learner has. Try several settings before drawing conclusions.</p>
+  <p><b>Method.</b> Hallac, D., Vare, S., Boyd, S., &amp; Leskovec, J. (2017). Toeplitz inverse covariance-based clustering of multivariate time series data. <i>KDD ’17</i>, 215–223.</p>
+  <details><summary>Third-party notices</summary><pre>Third-party notices
+
+The TICC engine is a JavaScript port that follows sandialabs/fast_ticc and davidhallac/TICC.
+
+Copyright 2023 National Technology &amp; Engineering Solutions of Sandia, LLC (NTESS). Under the terms of Contract DE-NA0003525 with NTESS, the U.S. Government retains certain rights in this software.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+
+This software is based on D. Hallac et al.'s original implementation of the TICC algorithm.  We obtained it from its GitHub repository at https://github.com/davidhallac/TICC.  We use that code under the following license:
+
+BSD 2-Clause License
+
+Copyright (c) 2017-2018, David Hallac, Sagar Vare, Saachi Jain, and Others
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+File reading and base styles come from ITNA, https://github.com/kcodweb/itna (MIT licence).
+
+MIT License
+
+Copyright (c) 2026 The authors (names withheld for blind review)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+  <div class="row"><button class="primary" id="about-close">Close</button></div></dialog>
+<script id="engine">
+/* Engine: TICC segmentation per learner, then shared tactics across learners.
+   No DOM access, so it runs in the page, in a Web Worker and in Node.
+
+   The TICC steps (stacked windows, Toeplitz graphical lasso by ADMM, label assignment with a
+   switching penalty) follow Hallac et al. (2017) and the reference implementations
+   davidhallac/TICC (BSD-2-Clause) and sandialabs/fast_ticc (BSD-3-Clause). See THIRD_PARTY.md. */
+var Engine = (function () {
+  'use strict';
+
+  function rng(seed) {                       // mulberry32: small, seeded, repeatable
+    var a = seed | 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------- linear algebra on small dense matrices (row-major Float64Array) ---------- */
+
+  // Eigen-decomposition of symmetric A by cyclic Jacobi. V holds eigenvectors in columns.
+  // A is overwritten. V may come in as a good starting basis, with A already expressed in it.
+  function jacobi(A, V, n) {
+    for (var sweep = 0; sweep < 60; sweep++) {
+      var off = 0, dia = 0, i, j, p, q;
+      for (i = 0; i < n; i++) { dia += A[i * n + i] * A[i * n + i]; for (j = i + 1; j < n; j++) off += A[i * n + j] * A[i * n + j]; }
+      if (off <= 1e-26 * (dia + 1e-300)) return;
+      for (p = 0; p < n - 1; p++) for (q = p + 1; q < n; q++) {
+        var apq = A[p * n + q];
+        if (Math.abs(apq) < 1e-300) continue;
+        var th = (A[q * n + q] - A[p * n + p]) / (2 * apq);
+        var t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+        var c = 1 / Math.sqrt(t * t + 1), s = t * c, x, y;
+        for (i = 0; i < n; i++) { x = A[i * n + p]; y = A[i * n + q]; A[i * n + p] = c * x - s * y; A[i * n + q] = s * x + c * y; }
+        for (i = 0; i < n; i++) { x = A[p * n + i]; y = A[q * n + i]; A[p * n + i] = c * x - s * y; A[q * n + i] = s * x + c * y; }
+        for (i = 0; i < n; i++) { x = V[i * n + p]; y = V[i * n + q]; V[i * n + p] = c * x - s * y; V[i * n + q] = s * x + c * y; }
+      }
+    }
+  }
+  function identity(n) { var I = new Float64Array(n * n); for (var i = 0; i < n; i++) I[i * n + i] = 1; return I; }
+
+  function logDet(M, n) {                    // Cholesky; NaN when M is not positive definite
+    var L = new Float64Array(n * n), ld = 0;
+    for (var i = 0; i < n; i++) for (var j = 0; j <= i; j++) {
+      var s = M[i * n + j];
+      for (var k = 0; k < j; k++) s -= L[i * n + k] * L[j * n + k];
+      if (i === j) { if (!(s > 0)) return NaN; L[i * n + i] = Math.sqrt(s); ld += Math.log(s); }
+      else L[i * n + j] = s / L[j * n + j];
+    }
+    return ld;
+  }
+
+  /* ---------- Toeplitz graphical lasso ---------- */
+
+  var rounds = 0;
+  var tieCache = {};
+  // Positions (upper triangle) that must share one value: same block offset, same cell in the block.
+  function ties(nb, w) {
+    var key = nb + 'x' + w;
+    if (tieCache[key]) return tieCache[key];
+    var n = nb * w, out = [];
+    for (var b = 0; b < w; b++) for (var r = 0; r < nb; r++) for (var c = b === 0 ? r : 0; c < nb; c++) {
+      var g = [];
+      for (var i = 0; i < w - b; i++) g.push((i * nb + r) * n + (b + i) * nb + c);
+      out.push(g);
+    }
+    return (tieCache[key] = out);
+  }
+
+  // Returns the inverse covariance. `warm` keeps the solver state between calls for speed.
+  function graphicalLasso(S, nb, w, lambda, warm) {
+    var n = nb * w, nn = n * n, rho = warm.rho || 1, T = ties(nb, w), i, j, k, g, m;
+    var X = new Float64Array(nn), Z = warm.Z || new Float64Array(nn), U = warm.U || new Float64Array(nn);
+    var V = warm.V || identity(n), M = new Float64Array(nn), tmp = new Float64Array(nn), f = new Float64Array(n), VF = new Float64Array(nn);
+    var size = n * (n + 1) / 2, absTerm = Math.sqrt(size) * 1e-6 + 1e-4;
+    for (var it = 0; it < 1000; it++) {
+      if (it % 40 === 39) V = identity(n);   // stop rounding error building up in the reused basis
+      for (i = 0; i < nn; i++) M[i] = rho * (Z[i] - U[i]) - S[i];
+      mulSym(V, M, tmp, n);                  // M <- V' M V, close to diagonal after the first round
+      jacobi(M, V, n);
+      for (i = 0; i < n; i++) { var d = M[i * n + i]; f[i] = (d + Math.sqrt(d * d + 4 * rho)) / (2 * rho); }
+      for (i = 0; i < n; i++) for (k = 0; k < n; k++) VF[i * n + k] = V[i * n + k] * f[k];
+      for (i = 0; i < n; i++) for (j = i; j < n; j++) {
+        var s = 0, pi = i * n, pj = j * n; for (k = 0; k < n; k++) s += VF[pi + k] * V[pj + k];
+        X[pi + j] = s; X[pj + i] = s;
+      }
+      var pr = 0, du = 0, nx = 0, nz = 0, nu = 0;
+      for (g = 0; g < T.length; g++) {
+        var G = T[g], cnt = G.length, sum = 0, lam = lambda * cnt;
+        for (m = 0; m < cnt; m++) sum += X[G[m]] + U[G[m]];
+        sum *= rho;
+        var z = sum > lam ? (sum - lam) / (rho * cnt) : sum < -lam ? (sum + lam) / (rho * cnt) : 0;
+        for (m = 0; m < cnt; m++) {
+          var a = G[m], row = (a / n) | 0, mir = (a - row * n) * n + row, x = X[a], zo = Z[a], u = U[a] + x - z;
+          U[a] = u; U[mir] = u; Z[a] = z; Z[mir] = z;
+          pr += (x - z) * (x - z); du += (z - zo) * (z - zo); nx += x * x; nz += z * z; nu += u * u;
+        }
+      }
+      if (it > 0 && Math.sqrt(pr) <= absTerm + 1e-6 * Math.sqrt(Math.max(nx, nz)) && rho * Math.sqrt(du) <= absTerm + 1e-6 * rho * Math.sqrt(nu)) break;
+      // Keep the two residuals balanced (Boyd et al. 2011, 3.4.1). Only the speed changes, not the optimum.
+      if (it % 10 === 9 && it < 500) {
+        var scale = pr > 25 * rho * rho * du ? 2 : rho * rho * du > 25 * pr ? 0.5 : 1;
+        if (scale !== 1) { rho *= scale; for (i = 0; i < nn; i++) U[i] /= scale; }
+      }
+    }
+    warm.Z = Z; warm.U = U; warm.V = V; warm.rho = rho; rounds += it;
+    return X;
+  }
+  function mulSym(V, M, tmp, n) {
+    var i, j, k, s;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) { s = 0; for (k = 0; k < n; k++) s += M[i * n + k] * V[k * n + j]; tmp[i * n + j] = s; }
+    for (i = 0; i < n; i++) for (j = i; j < n; j++) { s = 0; for (k = 0; k < n; k++) s += V[k * n + i] * tmp[k * n + j]; M[i * n + j] = s; M[j * n + i] = s; }
+  }
+
+  /* ---------- TICC ---------- */
+
+  // data: T rows of nb numbers, flat. Returns windows of w consecutive rows side by side.
+  function stack(data, T, nb, w) {
+    var N = T - w + 1, n = nb * w, out = new Float64Array(N * n);
+    for (var i = 0; i < N; i++) for (var j = 0; j < n; j++) out[i * n + j] = data[i * nb + j];
+    return out;
+  }
+
+  // Cheapest label path when every change of label costs beta (dynamic programming).
+  function assignLabels(cost, N, K, beta) {
+    var fut = new Float64Array(N * K), path = new Uint16Array(N * K), i, k;
+    for (i = N - 2; i >= 0; i--) {
+      var best = 0, bv = Infinity;
+      for (k = 0; k < K; k++) { var v = fut[(i + 1) * K + k] + cost[(i + 1) * K + k]; if (v < bv) { bv = v; best = k; } }
+      for (k = 0; k < K; k++) {
+        var stay = fut[(i + 1) * K + k] + cost[(i + 1) * K + k];
+        if (bv + beta < stay) { path[i * K + k] = best; fut[i * K + k] = bv + beta; }
+        else { path[i * K + k] = k; fut[i * K + k] = stay; }
+      }
+    }
+    var lab = new Int32Array(N), tot = Infinity;
+    for (k = 0; k < K; k++) if (fut[k] + cost[k] < tot) { tot = fut[k] + cost[k]; lab[0] = k; }
+    for (i = 0; i < N - 1; i++) lab[i + 1] = path[i * K + lab[i]];
+    return { labels: lab, cost: tot };
+  }
+
+  function signature(lab, N, k) { var r = []; for (var i = 0, on = false; i < N; i++) if ((lab[i] === k) !== on) { on = !on; r.push(i); } return r.join(','); }
+
+  // One TICC fit from given starting labels. States that lose all their points are dropped, so K is
+  // an upper limit. (The reference refills empty states with random points instead.)
+  function ticcFit(X, N, nb, w, K, init, o) {
+    var n = nb * w, lab = Int32Array.from(init), prev = null, models = [], res = null, it, i, a, b, k;
+    var warm = []; for (k = 0; k < K; k++) warm.push({});
+    for (it = 0; it < o.maxIter; it++) {
+      var size = new Int32Array(K); for (i = 0; i < N; i++) size[lab[i]]++;
+      var keep = []; for (k = 0; k < K; k++) if (size[k] >= 2) keep.push(k);
+      if (keep.length < K) {
+        var map = new Int32Array(K).fill(-1); keep.forEach(function (c, j) { map[c] = j; });
+        for (i = 0; i < N; i++) lab[i] = map[lab[i]] >= 0 ? map[lab[i]] : (i ? lab[i - 1] : 0);
+        warm = keep.map(function (c) { return warm[c]; }); K = keep.length;
+        size = new Int32Array(K); for (i = 0; i < N; i++) size[lab[i]]++;
+      }
+      models = [];
+      for (k = 0; k < K; k++) {
+        var sig = signature(lab, N, k);
+        if (warm[k].model && warm[k].sig === sig) { models.push(warm[k].model); continue; }
+        var mu = new Float64Array(n), S = new Float64Array(n * n), dv = new Float64Array(n);
+        for (i = 0; i < N; i++) if (lab[i] === k) for (a = 0; a < n; a++) mu[a] += X[i * n + a];
+        for (a = 0; a < n; a++) mu[a] /= size[k];
+        for (i = 0; i < N; i++) if (lab[i] === k) {
+          for (a = 0; a < n; a++) dv[a] = X[i * n + a] - mu[a];
+          for (a = 0; a < n; a++) if (dv[a] !== 0) for (b = a; b < n; b++) S[a * n + b] += dv[a] * dv[b];
+        }
+        for (a = 0; a < n; a++) for (b = a; b < n; b++) { S[a * n + b] /= Math.max(1, size[k] - 1); S[b * n + a] = S[a * n + b]; }
+        var theta = graphicalLasso(S, nb, w, o.lambda, warm[k]);
+        warm[k].sig = sig; warm[k].model = { mu: mu, S: S, theta: theta, ld: logDet(theta, n) }; models.push(warm[k].model);
+      }
+      var cost = new Float64Array(N * K), c0 = n * Math.log(2 * Math.PI);
+      for (k = 0; k < K; k++) {
+        var m = models[k], th = m.theta, d = new Float64Array(n);
+        for (i = 0; i < N; i++) {
+          for (a = 0; a < n; a++) d[a] = X[i * n + a] - m.mu[a];
+          var q = 0;
+          for (a = 0; a < n; a++) { var s = 0; for (b = a + 1; b < n; b++) s += th[a * n + b] * d[b]; q += d[a] * (th[a * n + a] * d[a] + 2 * s); }
+          cost[i * K + k] = -0.5 * (m.ld - q - c0);
+        }
+      }
+      res = assignLabels(cost, N, K, o.beta);
+      var same = !!prev && prev.length === res.labels.length;
+      if (same) for (i = 0; i < N; i++) if (prev[i] !== res.labels[i]) { same = false; break; }
+      lab = res.labels; prev = Int32Array.from(lab);
+      if (same) break;
+    }
+    // Two model-size scores. `bicRef` is the one in the reference code, which sums the fit once per
+    // state. `bic` weights the fit by every event, the usual definition.
+    var changes = [], segParams = 0, modelParams = 0, lleRef = 0, ll = 0, nz = [];
+    for (k = 0; k < K; k++) {
+      var md = models[k], tr = 0, cnt = 0, cntU = 0;
+      for (a = 0; a < n; a++) for (b = 0; b < n; b++) { tr += md.theta[a * n + b] * md.S[b * n + a]; if (Math.abs(warm[k].Z[a * n + b]) > 2e-5) cnt++; }
+      ties(nb, w).forEach(function (g) { if (Math.abs(warm[k].Z[g[0]]) > 2e-5) cntU++; });
+      lleRef += md.ld - tr; nz.push(cnt); modelParams += cntU + nb;
+    }
+    for (i = 0; i < N; i++) if (i === 0 || lab[i] !== lab[i - 1]) { segParams += nz[lab[i]]; changes.push(i); }
+    var sw = changes.length - 1; ll = -(res.cost - sw * o.beta);
+    return { labels: lab, K: K, cost: res.cost, iterations: it + 1, segments: changes.length,
+      bicRef: segParams * Math.log(N) - 2 * lleRef, bic: (modelParams + sw) * Math.log(N) - 2 * ll };
+  }
+
+  /* ---------- K-Means ---------- */
+
+  function kmeans(X, N, n, K, rnd, inits) {
+    var best = null;
+    for (var t = 0; t < inits; t++) {
+      var C = new Float64Array(K * n), lab = new Int32Array(N).fill(-1), dm = new Float64Array(N).fill(Infinity), i, k, a, pick = Math.floor(rnd() * N);
+      for (k = 0; k < K; k++) {               // k-means++ starting centres
+        for (a = 0; a < n; a++) C[k * n + a] = X[pick * n + a];
+        var tot = 0;
+        for (i = 0; i < N; i++) { var d = dist2(X, i, C, k, n); if (d < dm[i]) dm[i] = d; tot += dm[i]; }
+        var r = rnd() * tot; pick = N - 1;
+        for (i = 0; i < N; i++) { r -= dm[i]; if (r <= 0) { pick = i; break; } }
+      }
+      var inertia = 0;
+      for (var it = 0; it < 200; it++) {
+        var moved = 0, size = new Int32Array(K); inertia = 0;
+        for (i = 0; i < N; i++) {
+          var bk = 0, bd = Infinity;
+          for (k = 0; k < K; k++) { var e = dist2(X, i, C, k, n); if (e < bd) { bd = e; bk = k; } }
+          if (lab[i] !== bk) { lab[i] = bk; moved++; }
+          size[bk]++; inertia += bd;
+        }
+        if (!moved) break;
+        C.fill(0);
+        for (i = 0; i < N; i++) for (a = 0; a < n; a++) C[lab[i] * n + a] += X[i * n + a];
+        for (k = 0; k < K; k++) {
+          if (size[k]) for (a = 0; a < n; a++) C[k * n + a] /= size[k];
+          else { var far = Math.floor(rnd() * N); for (a = 0; a < n; a++) C[k * n + a] = X[far * n + a]; }
+        }
+      }
+      if (!best || inertia < best.inertia) best = { labels: lab, inertia: inertia, centres: C };
+    }
+    return best;
+  }
+  function dist2(X, i, C, k, n) { var s = 0, p = i * n, q = k * n; for (var a = 0; a < n; a++) { var d = X[p + a] - C[q + a]; s += d * d; } return s; }
+
+  function ari(a, b) {                        // Adjusted Rand Index: 1 same grouping, 0 chance
+    var tab = {}, ra = {}, rb = {}, n = a.length, i;
+    function c2(x) { return x * (x - 1) / 2; }
+    for (i = 0; i < n; i++) { var k = a[i] + '|' + b[i]; tab[k] = (tab[k] || 0) + 1; ra[a[i]] = (ra[a[i]] || 0) + 1; rb[b[i]] = (rb[b[i]] || 0) + 1; }
+    function sum(o) { var s = 0; for (var k in o) s += c2(o[k]); return s; }
+    var I = sum(tab), A = sum(ra), B = sum(rb), E = A * B / c2(n), M = (A + B) / 2;
+    return M === E ? 1 : (I - E) / (M - E);
+  }
+
+  /* ---------- one learner ---------- */
+
+  // codes: behaviour index per event, in time order. Returns one state label per event.
+  function segmentLearner(codes, opt) {
+    var T = codes.length, o = { w: 2, lambda: 0.11, beta: 150, maxIter: 100, smooth: 1, kMin: 2, kMax: 8, k: 0, score: 'bic', seed: 42 }, i, j;
+    for (var p in opt) if (opt[p] !== undefined) o[p] = opt[p];
+    var used = [], pos = {};
+    for (i = 0; i < T; i++) if (!(codes[i] in pos)) { pos[codes[i]] = used.length; used.push(codes[i]); }
+    var nb = used.length;
+    if (T < Math.max(20, 5 * o.w) || nb < 2) return { labels: new Int32Array(T), K: 1, tried: [], short: true };
+    var raw = new Float64Array(T * nb); for (i = 0; i < T; i++) raw[i * nb + pos[codes[i]]] = 1;
+    var data = rolling(raw, T, nb, o.smooth, false), X = stack(data, T, nb, o.w), N = T - o.w + 1, n = nb * o.w;
+    var local = stack(rolling(raw, T, nb, 21, true), T, nb, o.w);   // local mix of behaviour, for the starting guess
+    var lo = o.k || o.kMin, hi = o.k || o.kMax, best = null, tried = [];
+    for (var K = lo; K <= hi; K++) {
+      var rnd = rng(o.seed + K), fit = null;
+      [local, X].forEach(function (start) {
+        var f = ticcFit(X, N, nb, o.w, K, kmeans(start, N, n, K, rnd, 3).labels, o);
+        if (!fit || f.cost < fit.cost) fit = f;
+      });
+      tried.push({ K: K, used: fit.K, bic: fit.bic, bicRef: fit.bicRef, segments: fit.segments });
+      if (!best || fit[o.score] < best[o.score]) best = fit;
+    }
+    var lab = new Int32Array(T), front = Math.floor((o.w - 1) / 2);
+    for (j = 0; j < T; j++) lab[j] = best.labels[Math.min(N - 1, Math.max(0, j - front))];
+    return { labels: lab, K: best.K, tried: tried };
+  }
+  function rolling(D, T, nb, span, centred) {
+    if (span <= 1) return D;
+    var out = new Float64Array(D.length), back = centred ? Math.floor(span / 2) : span - 1, fwd = centred ? back : 0;
+    for (var i = 0; i < T; i++) { var a = Math.max(0, i - back), b = Math.min(T - 1, i + fwd); for (var c = 0; c < nb; c++) { var s = 0; for (var j = a; j <= b; j++) s += D[j * nb + c]; out[i * nb + c] = s / (b - a + 1); } }
+    return out;
+  }
+
+  /* ---------- shared tactics ---------- */
+
+  // segs: [{codes:[...], dur: minutes}]. Features: mix of behaviours, transition rates, duration.
+  function features(segs, B) {
+    var n = B + B * B + 1, N = segs.length, F = new Float64Array(N * n), i, a;
+    segs.forEach(function (s, r) {
+      var row = new Float64Array(B), c = s.codes, o = r * n;
+      for (i = 0; i < c.length; i++) F[o + c[i]] += 1 / c.length;
+      for (i = 1; i < c.length; i++) { F[o + B + c[i - 1] * B + c[i]]++; row[c[i - 1]]++; }
+      for (i = 0; i < B; i++) if (row[i]) for (a = 0; a < B; a++) F[o + B + i * B + a] /= row[i];
+      F[o + n - 1] = s.dur;
+    });
+    for (a = 0; a < n; a++) {
+      var m = 0, v = 0; for (i = 0; i < N; i++) m += F[i * n + a]; m /= N;
+      for (i = 0; i < N; i++) v += Math.pow(F[i * n + a] - m, 2); v = Math.sqrt(v / N);
+      for (i = 0; i < N; i++) F[i * n + a] = v > 1e-12 ? (F[i * n + a] - m) / v : 0;
+    }
+    return { F: F, N: N, n: n };
+  }
+
+  function chooseTactics(segs, B, opt, progress) {
+    opt = opt || {};
+    var f = features(segs, B), N = f.N, n = f.n, F = f.F, out = [], draws = opt.draws || 30, i, a;
+    var kMax = Math.min(opt.kMax || 10, N - 1);
+    for (var K = 2; K <= kMax; K++) {
+      var rnd = rng(1000 + K), full = kmeans(F, N, n, K, rnd, 10), scores = [];
+      for (var d = 0; d < draws; d++) {
+        var idx = []; for (i = 0; i < N; i++) idx.push(i);
+        var m = Math.max(K + 1, Math.round(N * 0.8)); if (m > N) m = N;
+        for (i = 0; i < m; i++) { var j = i + Math.floor(rnd() * (N - i)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+        var sub = new Float64Array(m * n); for (i = 0; i < m; i++) for (a = 0; a < n; a++) sub[i * n + a] = F[idx[i] * n + a];
+        var part = kmeans(sub, m, n, K, rnd, 4);
+        scores.push(ari(Array.from(part.labels), idx.slice(0, m).map(function (x) { return full.labels[x]; })));
+      }
+      var mean = scores.reduce(function (x, y) { return x + y; }, 0) / scores.length;
+      var sd = Math.sqrt(scores.reduce(function (x, y) { return x + (y - mean) * (y - mean); }, 0) / scores.length);
+      out.push({ K: K, labels: Array.from(full.labels), inertia: full.inertia, small: smallest(full.labels, K), stab: mean, sd: sd, sil: silhouette(F, N, n, full.labels, K) });
+      if (progress) progress((K - 1) / (kMax - 1));
+    }
+    return { runs: out, suggested: suggestK(out) };
+  }
+  // The paper's reading: the largest number that is still reproducible before the score drops. The search
+  // starts at 3, because a split in two is often repeatable without saying much. Groupings with a tactic
+  // of only one or two spells are passed over: that is an outlier, not something learners share.
+  function suggestK(runs) {
+    var pick = 0;
+    for (var i = 0; i < runs.length; i++) { if (runs[i].K < 3 || runs[i].small < 3) continue; if (runs[i].stab >= 0.9) pick = runs[i].K; else if (pick) break; }
+    if (!pick && runs.length) { var fair = runs.filter(function (r) { return !(r.small < 3); }); pick = (fair.length ? fair : runs).reduce(function (a, b) { return b.stab > a.stab ? b : a; }).K; }
+    return pick;
+  }
+  function smallest(lab, K) { var c = new Array(K).fill(0); for (var i = 0; i < lab.length; i++) c[lab[i]]++; return Math.min.apply(null, c); }
+  function silhouette(F, N, n, lab, K) {
+    var step = Math.max(1, Math.ceil(N / 800)), tot = 0, cnt = 0, size = new Int32Array(K), i, j, k;
+    for (i = 0; i < N; i++) size[lab[i]]++;
+    for (i = 0; i < N; i += step) {
+      var s = new Float64Array(K);
+      for (j = 0; j < N; j++) s[lab[j]] += Math.sqrt(dist2(F, i, F, j, n));
+      cnt++; if (size[lab[i]] < 2) continue;
+      var a = s[lab[i]] / (size[lab[i]] - 1), b = Infinity;
+      for (k = 0; k < K; k++) if (k !== lab[i] && size[k]) b = Math.min(b, s[k] / size[k]);
+      if (b < Infinity) tot += (b - a) / Math.max(a, b, 1e-12);
+    }
+    return tot / cnt;
+  }
+
+  /* ---------- are the boundaries in sensible places? ---------- */
+
+  function jsd(p, q) {                        // Jensen-Shannon divergence in bits, 0..1
+    var s = 0; for (var i = 0; i < p.length; i++) { var m = (p[i] + q[i]) / 2; if (p[i] > 0) s += 0.5 * p[i] * Math.log2(p[i] / m); if (q[i] > 0) s += 0.5 * q[i] * Math.log2(q[i] / m); } return s;
+  }
+  // For each event: how different are the 10 events before it from the 10 from it onwards?
+  function changeProfile(codes, B, h) {
+    var T = codes.length, out = new Float64Array(T);
+    function dist(a, b) { var m = new Float64Array(B), t = new Float64Array(B * B), i; for (i = a; i < b; i++) m[codes[i]] += 1 / (b - a); for (i = a + 1; i < b; i++) t[codes[i - 1] * B + codes[i]] += 1 / (b - a - 1); return [m, t]; }
+    for (var i = h; i <= T - h; i++) { var L = dist(i - h, i), R = dist(i, i + h); out[i] = (jsd(L[0], R[0]) + jsd(L[1], R[1])) / 2; }
+    return out;
+  }
+  function peaks(prof, h) {
+    var v = Array.from(prof).slice(h, prof.length - h + 1).sort(function (a, b) { return a - b; }), cut = v[Math.floor(0.9 * (v.length - 1))], cand = [], out = [];
+    for (var i = h; i <= prof.length - h; i++) if (prof[i] >= cut && prof[i] > 0) cand.push(i);
+    cand.sort(function (a, b) { return prof[b] - prof[a] || a - b; });
+    cand.forEach(function (c) { if (out.every(function (x) { return Math.abs(x - c) >= h; })) out.push(c); });
+    return out;
+  }
+  function scoreBoundaries(prof, ref, bounds, h, rnd) {
+    var T = prof.length, B = bounds.filter(function (b) { return b > 0 && b < T; });
+    if (!B.length || !ref.length) return null;
+    function mean(x) { var s = 0; x.forEach(function (b) { s += prof[b]; }); return s / x.length; }
+    var al = mean(B), draws = [], i;
+    for (i = 0; i < 500; i++) draws.push(mean(B.map(function () { return 1 + Math.floor(rnd() * (T - 1)); })));
+    var m = draws.reduce(function (a, b) { return a + b; }, 0) / 500, sd = Math.sqrt(draws.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / 500);
+    function near(x, set) { return set.some(function (y) { return Math.abs(x - y) <= h; }); }
+    var pr = B.filter(function (b) { return near(b, ref); }).length / B.length, rc = ref.filter(function (r) { return near(r, B); }).length / ref.length;
+    return { n: B.length, align: al, z: sd > 0 ? (al - m) / sd : 0, precision: pr, recall: rc, f1: pr + rc ? 2 * pr * rc / (pr + rc) : 0 };
+  }
+  // One learner: the found boundaries against fixed windows of 5, 7, 10 and 15 minutes.
+  function quality(codes, times, labels, B, windows) {
+    var T = codes.length, h = 10; if (T < 4 * h) return null;
+    var prof = changeProfile(codes, B, h), ref = peaks(prof, h), rnd = rng(7), out = {}, b = [], i;
+    for (i = 1; i < T; i++) if (labels[i] !== labels[i - 1]) b.push(i);
+    out.ticc = scoreBoundaries(prof, ref, b, h, rnd);
+    windows.forEach(function (w) {
+      var f = [], next = times[0] + w;
+      for (i = 1; i < T; i++) if (times[i] >= next) { f.push(i); while (times[i] >= next) next += w; }
+      out[w] = scoreBoundaries(prof, ref, f, h, rnd);
+    });
+    return out;
+  }
+
+  return { rounds: function () { return rounds; }, rng: rng, jacobi: jacobi, graphicalLasso: graphicalLasso, stack: stack, assignLabels: assignLabels, ticcFit: ticcFit, kmeans: kmeans, ari: ari,
+    segmentLearner: segmentLearner, features: features, chooseTactics: chooseTactics, suggestK: suggestK, quality: quality };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
+
+</script>
+<script>
+/* Made-up learners whose tactics are known, for the built-in sample and the tests.
+   Each tactic is a habit of moving between behaviours (a Markov chain), which is NOT the model TICC
+   assumes, so recovering them is a fair test. Nothing here comes from real students. */
+var Sample = (function () {
+  'use strict';
+  var BEH = ['Orientation', 'Planning', 'Monitoring', 'Evaluation', 'First reading', 'Re-reading', 'Elaboration'];
+  // mix = how often each behaviour is chosen when the learner moves on; stay = chance of repeating it
+  // gap = average seconds between events; mins = shortest and longest spell
+  var TACTICS = [
+    { name: 'Orient to the task', mix: [8, 0.4, 1, 0.3, 0.8, 0, 0.2], stay: 0.6, gap: 4.5, mins: [3, 8] },
+    { name: 'Orient and plan', mix: [3, 7, 0.4, 0, 0.8, 0, 0.1], stay: 0.6, gap: 4, mins: [3, 6] },
+    { name: 'First reading while drafting', mix: [0.2, 0.1, 0.4, 0.2, 8, 0.4, 3], stay: 0.7, gap: 4, mins: [10, 30] },
+    { name: 'Write while re-reading', mix: [0.2, 0.1, 0.6, 0.3, 0.4, 6, 6], stay: 0.65, gap: 3.5, mins: [10, 30] },
+    { name: 'Evaluate while writing', mix: [4, 0.1, 2.5, 6, 0.2, 0.4, 3], stay: 0.35, gap: 4, mins: [5, 15] }
+  ];
+  function draw(w, r) { var s = 0, i; for (i = 0; i < w.length; i++) s += w[i]; r *= s; for (i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return w.length - 1; }
+
+  function make(rng, n, seed) {
+    var rnd = rng(seed || 2026), out = [];
+    for (var l = 0; l < n; l++) {
+      var plan = [0]; if (rnd() < 0.6) plan.push(1); plan.push(2);
+      while (plan.length < 12) { var last = plan[plan.length - 1], t = plan.length; var nx = draw([0.15, 0, t < 5 ? 3 : 1, 3, t < 4 ? 0.5 : 2.5], rnd()); if (nx !== last) plan.push(nx); }
+      var ev = [], clock = 0, b = -1;
+      for (var p = 0; p < plan.length && clock < 120; p++) {
+        var T = TACTICS[plan[p]], end = Math.min(120, clock + T.mins[0] + rnd() * (T.mins[1] - T.mins[0]));
+        while (clock < end) {
+          if (b < 0 || rnd() > T.stay || T.mix[b] < 0.05) b = draw(T.mix, rnd());
+          ev.push({ t: clock, b: b, truth: plan[p] });
+          clock += -Math.log(1 - rnd()) * T.gap / 60 + 0.01;
+        }
+      }
+      out.push({ id: 'S' + String(l + 1).padStart(2, '0'), group: l % 2 ? 'Class B' : 'Class A', ev: ev });
+    }
+    return out;
+  }
+  function csv(list) {
+    var rows = ['learner,behaviour,start,group'];
+    list.forEach(function (L) { L.ev.forEach(function (e) { rows.push(L.id + ',' + BEH[e.b] + ',' + e.t.toFixed(3) + ',' + L.group); }); });
+    return rows.join('\n');
+  }
+  return { BEH: BEH, TACTICS: TACTICS, make: make, csv: csv };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Sample;
+
+/* File reading, taken from ITNA (MIT, Karan Bansal & Ramkumar Rajendran) so both tools accept the same logs. */
+var ALIASES={learner:['learner','student','student_id','studentid','learner_id','learnerid','user','user_id','userid','participant','participant_id','id'],behaviour:['behaviour','behavior','activity','action','code','state','event','event_type','behaviour_code','behavior_code'],start:['start','start_time','starttime','begin','begin_time','timestamp','time','start_min','onset','start_s','start_sec','start_secs','start_seconds','start_ms','start_h','time_s','time_sec','time_ms','timestamp_s','timestamp_ms','onset_s','onset_ms'],end:['end','end_time','endtime','stop','stop_time','finish','end_min','offset','end_s','end_sec','end_secs','end_seconds','end_ms','end_h','offset_s','offset_ms'],group:['group','group_id','groupid','condition','cohort','class','class_id','section','team','team_id','cluster','arm','treatment']};
+function splitRow(line,d){var out=[],cur='',q=false;for(var i=0;i<line.length;i++){var c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}else{if(c==='"')q=true;else if(c===d){out.push(cur);cur='';}else cur+=c;}}out.push(cur);return out.map(function(s){return s.trim();});}
+function normH(h){return h.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');}
+function parseTime(v){v=(v||'').trim();if(v==='')return null;
+  if(/^-?\d+(\.\d+)?$/.test(v))return {min:parseFloat(v),clock:false,num:true};
+  var m=v.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}(?:\.\d+)?))?$/);
+  if(m){if(m[3]!==undefined)return {min:(+m[1])*60+(+m[2])+(+m[3])/60,clock:true};return {min:(+m[1])+(+m[2])/60,clock:false};}
+  var d=Date.parse(v);if(!isNaN(d))return {min:d/60000,clock:true};return null;}
+var ROLES=['learner','behaviour','start','end','group'],TWO_PART=/^\d{1,2}:\d{1,2}$/;
+// readTable splits the text into a header and rows; autoMap guesses which column plays which role;
+// parseRows reads episodes with a given column map (from autoMap or from the Check step).
+function readTable(text){
+  var raw=String(text||'').replace(/\r/g,'').split('\n'),lines=[],nums=[];
+  raw.forEach(function(l,i){if(l.trim()!==''){lines.push(l);nums.push(i+1);}});
+  if(lines.length<2)return {error:'The log needs a header row and at least one data row.'};
+  var head=lines[0],delim=[',','\t',';'].reduce(function(a,b){return head.split(b).length>head.split(a).length?b:a;},',');
+  var names=splitRow(head,delim);
+  return {delim:delim,names:names,hdr:names.map(normH),rows:lines.slice(1).map(function(l){return splitRow(l,delim);}),nums:nums.slice(1)};}
+// Exact names first, then likely names (e.g. discourse_code, event_type, start_sec), never reusing a column.
+var FUZZY={learner:/(^|_)(learner|student|pupil|user|participant|person|subject|actor|pid|uid)(_|$)/,behaviour:/(behav|activit|action|code|state|event|categor|label|move|kind|type)/,
+  end:/(^|_)(end|stop|finish|offset|until)(_|$)/,start:/(start|begin|onset|timestamp|time|date)/,group:/(^|_)(group|condition|cohort|class|section|team|cluster|arm|treatment)(_|$)/};
+function autoMap(hdr){var idx={},used={};
+  ROLES.forEach(function(k){var i=hdr.findIndex(function(h){return ALIASES[k].indexOf(h)>=0;});idx[k]=i;if(i>=0)used[i]=1;});
+  ['learner','behaviour','end','start','group'].forEach(function(k){if(idx[k]>=0)return;
+    var i=hdr.findIndex(function(h,j){return !used[j]&&FUZZY[k].test(h)&&!(k==='start'&&FUZZY.end.test(h))&&!(k==='behaviour'&&/(time|date|_id$)/.test(h));});idx[k]=i;if(i>=0)used[i]=1;});
+  return idx;}
+function rowOk(r,idx){return !!(r[idx.learner]&&r[idx.behaviour]&&parseTime(r[idx.start]));}
+// Plain numbers in the time columns can be minutes, seconds, milliseconds or hours. guessUnit reads very large
+// values as Unix timestamps (seconds or milliseconds); the Check step lets the user change it.
+var NUM_UNITS={min:1,s:1/60,ms:1/60000,h:60},UNIT_NAME={min:'minutes',s:'seconds',ms:'milliseconds',h:'hours'};
+function guessUnit(tb,idx){var mx=0;if(!(idx.start>=0))return 'min';
+  var h=tb.hdr[idx.start]||'';if(/(^|_)(ms|msec|millis|milliseconds)$/.test(h))return 'ms';if(/(^|_)(s|sec|secs|seconds)$/.test(h))return 's';if(/(^|_)(h|hr|hrs|hours)$/.test(h))return 'h';if(/(^|_)(min|mins|minutes)$/.test(h))return 'min';tb.rows.forEach(function(r){var v=(r[idx.start]||'').trim();if(/^-?\d+(\.\d+)?$/.test(v))mx=Math.max(mx,Math.abs(+v));});return mx>1e11?'ms':mx>1e8?'s':'min';}
+function parseRows(tb,idx,unit){var uf=NUM_UNITS[unit]||1,nums=0;
+  // Scaled plain numbers beyond a year of minutes are timestamps, so they are treated like clock times.
+  function scale(t){if(!t||!t.num)return t;nums++;var m=t.min*uf;return {min:m,clock:Math.abs(m)>525600};}
+  var miss=['learner','behaviour','start'].filter(function(k){return !(idx[k]>=0);});
+  if(miss.length)return {error:'Missing column'+(miss.length>1?'s':'')+': '+miss.join(', ')+'. Choose which column holds '+(miss.length>1?'each':'it')+' below (end is optional).'};
+  var used={};for(var q=0;q<ROLES.length;q++){var k=ROLES[q],c=idx[k];if(!(c>=0))continue;if(used[c])return {error:'The same column is chosen for '+used[c]+' and '+k+'. Each needs its own column.'};used[c]=k;}
+  var hasEnd=idx.end>=0,hasGroup=idx.group>=0,gMap=Object.create(null),gNames=[],lg=[],gConf=0,ev=[],skipped=0,clock=false,bMap=Object.create(null),bNames=[],counts=[],lMap=Object.create(null),lNames=[],bad=[],two=0,neg=0;
+  tb.rows.forEach(function(r,i){var l=r[idx.learner],b=r[idx.behaviour],sv=r[idx.start]||'',evv=hasEnd?(r[idx.end]||''):'',s=scale(parseTime(sv)),e=hasEnd?scale(parseTime(evv)):null;
+    if(!l||!b||!s){skipped++;if(bad.length<3)bad.push(tb.nums[i]);return;}
+    if(TWO_PART.test(sv.trim())||TWO_PART.test(evv.trim()))two++;
+    if(s.clock)clock=true;var key=b.toLowerCase();
+    if(!(key in bMap)){bMap[key]=bNames.length;bNames.push(b);counts.push(0);}
+    counts[bMap[key]]++;
+    if(!(l in lMap)){lMap[l]=lNames.length;lNames.push(l);}
+    if(hasGroup){var gv=(r[idx.group]||'').trim()||'(no group)';if(!(gv in gMap)){gMap[gv]=gNames.length;gNames.push(gv);}if(lg[lMap[l]]==null)lg[lMap[l]]=gMap[gv];else if(lg[lMap[l]]!==gMap[gv])gConf++;}
+    if(e&&e.min<s.min)neg++;
+    ev.push({l:lMap[l],b:bMap[key],s:s.min,e:e?e.min:null});});
+  if(!ev.length)return {error:'None of the rows could be read. Check that start times are minutes, mm:ss or hh:mm:ss.'};
+  return {ev:ev,behaviours:bNames,counts:counts,learners:lNames,clock:clock,skipped:skipped,bad:bad,hasEnd:hasEnd,rows:tb.rows.length,two:two,neg:neg,nums:nums,unit:unit||'min',groups:hasGroup?gNames:null,lgroup:hasGroup?lg:null,gConf:gConf};}
+function parseLog(text,idx,unit){var tb=readTable(text);if(tb.error)return tb;idx=idx||autoMap(tb.hdr);return parseRows(tb,idx,unit||guessUnit(tb,idx));}
+
+/* Page logic: upload, check, run in background workers, explore, export. */
+function $(s) { return document.querySelector(s); }
+function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function plural(n, w) { return n.toLocaleString('en') + ' ' + w + (n === 1 ? '' : 's'); }
+function median(a) { if (!a.length) return 0; return quant(a, 0.5); }
+function quant(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); }
+function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
+function f1(x) { return (Math.round(x * 10) / 10).toString(); }
+function f2(x) { return x.toFixed(2); }
+function px(x) { return (Math.round(x * 100) / 100).toString(); }
+
+// Checked for colour-blind separation on both backgrounds. Strips also carry T-numbers.
+var PAL_LIGHT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+var PAL_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+var MAX_TACTICS = 8, WINDOWS = [5, 7, 10, 15];
+var DEF = { beta: 150, w: 2, lambda: 0.11, k: 0, score: 'bic', smooth: 1 };
+
+var tb = null, idx = null, unit = 'min', fileName = '', codes = null, truth = null;   // what was loaded
+var S = Object.assign({}, DEF), ranWith = null;                                       // settings
+var D = null;        // prepared learners
+var R = null;        // results
+var V = { tab: 'one', l: 0, k: 0, order: 'time', names: {} }, job = 0, pool = [];
+
+function dark() { var m = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); return m.toUpperCase() === '#13151A'; }
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function col(t) { return (dark() ? PAL_DARK : PAL_LIGHT)[t % 8]; }
+function inkOn(hex) { var v = [1, 3, 5].map(function (i) { var c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.3 ? '#0b0b0b' : '#ffffff'; }
+
+/* ---------- stages ---------- */
+function stage(s) {
+  ['start', 'check', 'run', 'explore'].forEach(function (x) { $('#stage-' + x).hidden = x !== s; });
+  $$('[data-go-stage]').forEach(function (b) {
+    var k = b.getAttribute('data-go-stage');
+    b.disabled = k === 'check' ? !tb : k === 'explore' ? !R : false;
+    if (k === s) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0); var h = $('#stage-' + s + ' h1'); if (h) h.focus({ preventScroll: true });
+}
+function startMsg(m) { $('#start-msg').textContent = m || ''; $('#start-msg').hidden = !m; }
+
+/* ---------- 1. load ---------- */
+function load(text, name, planted) {
+  var t = readTable(text); if (t.error) { startMsg(t.error); return; }
+  cancelRun(); startMsg(''); tb = t; idx = autoMap(t.hdr); idx.end = -1; unit = guessUnit(t, idx); fileName = name; codes = null; truth = planted || null; R = null;
+  $('#cutoff').value = ''; drawCheck(true); stage('check');
+}
+function readFile(f) {
+  if (!f) return; if (/\.xlsx?$/i.test(f.name)) { startMsg('Excel files can’t be read directly. Save the sheet as CSV and try again.'); return; }
+  var r = new FileReader(); r.onload = function () { load(String(r.result).replace(/^﻿/, ''), f.name); }; r.onerror = function () { startMsg('That file could not be read.'); }; r.readAsText(f);
+}
+function loadSample() { var L = Sample.make(Engine.rng, 16, 2026), t = {}; L.forEach(function (l) { t[l.id] = l.ev.map(function (e) { return e.truth; }); }); load(Sample.csv(L), 'Sample: 16 made-up learners', t); }
+
+/* ---------- 2. check ---------- */
+function drawCheck(fresh) {
+  $('#src-name').textContent = fileName;
+  ['learner', 'behaviour', 'start', 'group'].forEach(function (k) {
+    $('#map-' + k).innerHTML = '<option value="-1">' + (k === 'group' ? 'None' : 'Choose…') + '</option>' + tb.names.map(function (n, i) { return '<option value="' + i + '">' + esc(n || 'Column ' + (i + 1)) + '</option>'; }).join('');
+    $('#map-' + k).value = String(idx[k]);
+  });
+  $('#map-unit').value = unit;
+  var res = parseRows(tb, idx, unit), st = $('#status');
+  $('#unit-row').hidden = !(res.nums > 0);
+  $('#preview').innerHTML = '<thead><tr>' + tb.names.map(function (n) { return '<th>' + esc(n) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.rows.slice(0, 8).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
+  $('#run').disabled = !!res.error;
+  if (res.error) { st.textContent = res.error; st.className = 'status err'; D = null; $('#tiles').innerHTML = $('#codes').innerHTML = $('#warns').innerHTML = ''; return; }
+  st.textContent = ''; st.className = 'status';
+  if (fresh || !codes || codes.length !== res.behaviours.length) codes = res.behaviours.map(function (b) { return { name: b, keep: true }; });
+  $('#codes').innerHTML = res.behaviours.map(function (b, i) { return '<li class="' + (codes[i].keep ? '' : 'off') + '"><input type="checkbox" data-ck="' + i + '"' + (codes[i].keep ? ' checked' : '') + ' aria-label="Use ' + esc(b) + '"><input type="text" data-cn="' + i + '" value="' + esc(codes[i].name) + '" aria-label="Name for ' + esc(b) + '"><span class="n">' + res.counts[i].toLocaleString('en') + '</span></li>'; }).join('');
+  prepare(res);
+}
+// Turns parsed rows into one ordered event list per learner, with codes renamed, merged or left out.
+function prepare(res) {
+  var names = [], key = {}, map = res.behaviours.map(function (b, i) {
+    if (!codes[i].keep) return -1; var n = codes[i].name.trim() || b, k = n.toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(key, k)) { key[k] = names.length; names.push(n); } return key[k];
+  });
+  var L = res.learners.map(function (id, i) { return { id: id, group: res.groups ? res.groups[res.lgroup[i]] : '', ev: [] }; });
+  res.ev.forEach(function (e) { L[e.l].ev.push(e); });
+  var cut = parseFloat($('#cutoff').value) || Infinity, hasTruth = !!truth, out = [];
+  L.forEach(function (l) {
+    l.ev.forEach(function (e, i) { e.i = i; }); l.ev.sort(function (a, b) { return a.s - b.s || a.i - b.i; });
+    var t0 = l.ev[0].s, ev = l.ev.filter(function (e) { return map[e.b] >= 0 && e.s - t0 <= cut; });
+    if (ev.length) out.push({ id: l.id, group: l.group, codes: ev.map(function (e) { return map[e.b]; }), times: ev.map(function (e) { return e.s - t0; }), truth: hasTruth && truth[l.id] ? ev.map(function (e) { return truth[l.id][e.i]; }) : null });
+  });
+  D = { learners: out, B: names, groups: res.groups };
+  var cnt = out.map(function (l) { return l.codes.length; }), med = Math.round(median(cnt)), tot = cnt.reduce(function (a, b) { return a + b; }, 0), span = out.reduce(function (m, l) { return Math.max(m, l.times[l.times.length - 1]); }, 0), few = out.filter(function (l) { return l.codes.length < 40; }), W = [];
+  $('#tiles').innerHTML = [[out.length, 'learners'], [names.length, 'behaviours'], [tot, 'events'], [med, 'events per learner (median)']].map(function (t) { return '<div class="tile"><b>' + t[0].toLocaleString('en') + '</b><span>' + t[1] + '</span></div>'; }).join('');
+  if (res.skipped) W.push(['warn', plural(res.skipped, 'row') + ' could not be read and will be left out (first at line ' + res.bad[0] + ').']);
+  if (res.gConf) W.push(['warn', 'Some learners appear in more than one group. Their first group is used.']);
+  if (names.length < 2) W.push(['warn', 'At least two behaviours are needed.']);
+  if (names.length > 12) W.push(['warn', names.length + ' behaviours is a lot for this method: results get unstable and slow. Try merging detailed codes into broader ones.']);
+  if (med < 100) W.push(['warn', 'Learners have about ' + med + ' events each. The method needs detailed logs, so treat these results with caution.']);
+  if (few.length) W.push(['warn', plural(few.length, 'learner') + ' with fewer than 40 events: changes may be missed.']);
+  if (span > 1440) W.push(['warn', 'Sessions last up to ' + Math.round(span / 1440) + ' days. Breaks between sittings are treated as ordinary time.']);
+  if (out.length < 5) W.push(['warn', 'With few learners, the shared tactics may not be stable.']);
+  if (!W.length) W.push(['ok', 'Everything looks fine.']);
+  $('#warns').innerHTML = W.map(function (w) { return '<li class="' + w[0] + '"><span aria-hidden="true">' + (w[0] === 'ok' ? '✓' : '!') + '</span><span>' + esc(w[1]) + '</span></li>'; }).join('');
+  $('#run').disabled = names.length < 2 || !out.length;
+}
+
+/* ---------- 3. run ---------- */
+// The same handler runs in a worker or, where workers are blocked, in the page.
+function handle(m, post) {
+  if (m.t === 'seg') { var r = Engine.segmentLearner(m.codes, m.opt); post({ t: 'seg', i: m.i, labels: Array.from(r.labels), K: r.K, short: !!r.short, quality: m.q ? Engine.quality(m.codes, m.times, r.labels, m.B, m.q) : null }); }
+  else if (m.t === 'tac') post({ t: 'tac', res: Engine.chooseTactics(m.segs, m.B, {}, function (p) { post({ t: 'p', p: p }); }) });
+}
+function makeWorker() {
+  try {
+    var src = $('#engine').textContent + '\n' + handle.toString() + '\nonmessage=function(e){handle(e.data,function(m){postMessage(m);});};';
+    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(url); URL.revokeObjectURL(url); return w;
+  } catch (e) { return null; }
+}
+function cancelRun() { job++; pool.forEach(function (w) { w.terminate(); }); pool = []; }
+// Runs messages across workers; calls onDone with replies in order.
+function runAll(msgs, onEach, onDone, onFail) {
+  var my = job, next = 0, left = msgs.length, out = [], n = Math.min(msgs.length, Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)));
+  function got(i, m) { if (my !== job) return; if (m.t === 'p') { onEach(m.p); return; } out[i] = m; left--; onEach(1 - left / msgs.length); if (!left) { pool.forEach(function (w) { w.terminate(); }); pool = []; onDone(out); } }
+  function inPage() { if (my !== job || next >= msgs.length) return; var i = next++; try { handle(msgs[i], function (m) { got(i, m); }); } catch (e) { fail(e); return; } setTimeout(inPage, 0); }
+  function fail(e) { if (my !== job) return; cancelRun(); onFail(e && e.message || 'unknown error'); }
+  for (var k = 0; k < n; k++) {
+    var w = typeof Worker === 'undefined' ? null : makeWorker();
+    if (!w) { setTimeout(inPage, 0); return; }
+    pool.push(w);
+    (function (w) { var cur; function feed() { if (next < msgs.length) { cur = next++; w.postMessage(msgs[cur]); } }
+      w.onmessage = function (e) { got(cur, e.data); if (e.data.t !== 'p' && my === job) feed(); }; w.onerror = function (e) { fail(e); }; feed(); })(w);
+  }
+}
+function segOpt(o) { return { beta: o.beta, w: o.w, lambda: o.lambda, k: o.k, score: o.score, smooth: o.smooth }; }
+function progress(p, msg) { $('#pfill').style.width = Math.round(p * 100) + '%'; $('#pmsg').textContent = msg; }
+function run() {
+  if (!D) return; cancelRun(); stage('run'); progress(0, 'Finding changes for ' + plural(D.learners.length, 'learner') + '…');
+  var set = Object.assign({}, S), data = D, t0 = Date.now();
+  function failed(m) { stage('check'); $('#status').textContent = 'The run stopped: ' + m; $('#status').className = 'status err'; }
+  runAll(data.learners.map(function (l, i) { return { t: 'seg', i: i, codes: l.codes, times: l.times, B: data.B.length, opt: segOpt(set), q: WINDOWS }; }),
+    function (p) { progress(p * 0.8, 'Finding changes: ' + Math.round(p * data.learners.length) + ' of ' + plural(data.learners.length, 'learner')); },
+    function (out) {
+      var segs = [];
+      out.forEach(function (r, li) {
+        var l = data.learners[li], T = l.codes.length, a = 0;
+        for (var i = 1; i <= T; i++) if (i === T || r.labels[i] !== r.labels[i - 1]) { var t1 = l.times[Math.min(i, T - 1)]; segs.push({ l: li, a: a, b: i, t0: l.times[a], t1: t1, codes: l.codes.slice(a, i), dur: t1 - l.times[a] }); a = i; }
+      });
+      if (segs.length < 4) { failed('only ' + plural(segs.length, 'spell') + ' found in total, too few to compare. Try a lower switching penalty.'); return; }
+      progress(0.8, 'Grouping ' + plural(segs.length, 'spell') + ' into shared tactics…');
+      runAll([{ t: 'tac', segs: segs.map(function (s) { return { codes: s.codes, dur: s.dur }; }), B: data.B.length }], function (p) { progress(0.8 + p * 0.2, 'Grouping ' + plural(segs.length, 'spell') + ' into shared tactics…'); },
+        function (o) {
+          R = { data: data, segs: segs, per: out, tac: o[0].res, name: fileName, secs: (Date.now() - t0) / 1000, hyp: {} };
+          ranWith = set; V.l = Math.min(V.l, data.learners.length - 1); V.names = {};
+          V.k = Math.min(R.tac.suggested, MAX_TACTICS); R.view = {}; openExplore();
+        }, failed);
+    }, failed);
+}
+
+/* ---------- 4. explore ---------- */
+// Numbers tactics by when they usually start, so T1 is the earliest.
+function tactics() {
+  var k = V.k; if (R.view[k]) return R.view[k];
+  var lab = R.tac.runs.find(function (r) { return r.K === k; }).labels, B = R.data.B.length, g = [], i;
+  for (i = 0; i < k; i++) g.push({ old: i, segs: [] });
+  R.segs.forEach(function (s, j) { g[lab[j]].segs.push(s); });
+  g = g.filter(function (x) { return x.segs.length; });
+  g.forEach(function (x) {
+    x.starts = x.segs.map(function (s) { return s.t0; }); x.med = median(x.starts);
+    x.mix = new Array(B).fill(0); x.tr = []; for (var a = 0; a < B; a++) x.tr.push(new Array(B).fill(0));
+    var by = {}; x.n = 0;
+    x.segs.forEach(function (s) { by[s.l] = (by[s.l] || 0) + s.dur; s.codes.forEach(function (c, q) { x.mix[c]++; x.n++; if (q) x.tr[s.codes[q - 1]][c]++; }); });
+    x.mix = x.mix.map(function (v) { return v / x.n; }); x.tr = x.tr.map(function (r) { var t = r.reduce(function (a, b) { return a + b; }, 0); return r.map(function (v) { return t ? v / t : 0; }); });
+    x.perLearner = Object.keys(by).map(function (q) { return by[q]; });
+    var top = x.mix.map(function (v, q) { return [v, q]; }).sort(function (a, b) { return b[0] - a[0]; });
+    x.auto = R.data.B[top[0][1]] + (top[1] && top[1][0] >= 0.2 ? ' + ' + R.data.B[top[1][1]] : '');
+  });
+  g.sort(function (a, b) { return a.med - b.med; });
+  var seen = {}; g.forEach(function (x) { seen[x.auto] = (seen[x.auto] || 0) + 1; if (seen[x.auto] > 1) x.auto += ' (' + seen[x.auto] + ')'; });
+  var pos = {}; g.forEach(function (x, j) { pos[x.old] = j; });
+  return (R.view[k] = { list: g, of: lab.map(function (o) { return pos[o]; }) });
+}
+function tname(t) { var n = V.names[V.k + ':' + t]; return n && n.trim() ? n.trim() : tactics().list[t].auto; }
+function openExplore() {
+  $('#ds-name').textContent = R.name; $('#stale').hidden = true; writeSettings();
+  $('#k').innerHTML = R.tac.runs.filter(function (r) { return r.K <= MAX_TACTICS; }).map(function (r) { return '<option value="' + r.K + '">' + r.K + (r.K === R.tac.suggested ? ' (suggested)' : '') + '</option>'; }).join('');
+  $('#k').value = String(V.k); stage('explore'); draw();
+}
+function draw() {
+  if (!R) return; var T = tactics(), n = R.data.learners.length, sd = R.tac.runs.find(function (r) { return r.K === V.k; });
+  $('#ds-sum').textContent = plural(n, 'learner') + ', ' + plural(R.segs.length, 'spell') + ', ' + plural(T.list.length, 'shared tactic') + '. Typical learner: ' + plural(Math.round(median(R.data.learners.map(function (_, i) { return R.segs.filter(function (s) { return s.l === i; }).length - 1; }))), 'change') + ' of tactic.';
+  $('#k-note').textContent = 'Repeatability ' + f2(sd.stab) + ' of 1';
+  $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === V.tab)); });
+  $('#view').innerHTML = ({ one: viewOne, all: viewAll, tac: viewTactics, num: viewNumber, chk: viewCheck })[V.tab]();
+}
+function legend() { return '<div class="legend">' + tactics().list.map(function (_, t) { return '<span><i style="background:' + col(t) + '"></i>T' + (t + 1) + ' ' + esc(tname(t)) + '</span>'; }).join('') + '</div>'; }
+function svg(w, h, body, label) { return '<div class="figbox"><svg data-fig xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label) + '" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-size="12">' + body + '</svg></div>'; }
+function txt(x, y, s, o) { o = o || {}; return '<text x="' + px(x) + '" y="' + px(y) + '" fill="' + (o.fill || css('--ink')) + '" text-anchor="' + (o.a || 'start') + '"' + (o.w ? ' font-weight="' + o.w + '"' : '') + (o.s ? ' font-size="' + o.s + '"' : '') + '>' + esc(s) + '</text>'; }
+function niceStep(max) { return [0.5, 1, 2, 5, 10, 15, 20, 30, 60, 120, 240, 480, 1440, 2880, 7200, 14400].find(function (s) { return max / s <= 10; }) || Math.ceil(max / 10); }
+function axis(x0, x1, y0, y1, max, label) { var st = niceStep(max), o = ''; for (var v = 0; v <= max + 1e-9; v += st) { var x = x0 + (x1 - x0) * v / max; o += '<line x1="' + px(x) + '" x2="' + px(x) + '" y1="' + y0 + '" y2="' + y1 + '" stroke="' + css('--line') + '"/>' + txt(x, y1 + 15, v, { a: 'middle', fill: css('--muted') }); } return o + txt((x0 + x1) / 2, y1 + 32, label, { a: 'middle', fill: css('--muted') }); }
+function segTip(s, t) { return 'T' + (t + 1) + ' ' + tname(t) + '\n' + f1(s.t0) + ' to ' + f1(s.t1) + ' min (' + f1(s.dur) + ' min)\n' + plural(s.b - s.a, 'event'); }
+function strip(li, X, y, h, go) {
+  var T = tactics(), o = '';
+  R.segs.forEach(function (s, j) { if (s.l !== li) return; var t = T.of[j], a = X(s, 0), b = X(s, 1), w = Math.max(1, b - a - 2);
+    o += '<rect x="' + px(a) + '" y="' + y + '" width="' + px(w) + '" height="' + h + '" rx="' + Math.min(3, w / 2) + '" fill="' + col(t) + '" data-tip="' + esc((go != null ? R.data.learners[li].id + '\n' : '') + segTip(s, t)) + '"' + (go != null ? ' data-go="' + li + '"' : '') + '/>';
+    if (w > 24 && h >= 14) o += '<g pointer-events="none">' + txt(a + w / 2, y + h / 2 + 4, 'T' + (t + 1), { a: 'middle', w: 600, fill: inkOn(col(t)) }) + '</g>'; });
+  return o;
+}
+function viewOne() {
+  var L = R.data.learners, l = L[V.l], B = R.data.B, T = tactics(), x0 = 170, x1 = 990, n = l.codes.length, byT = V.order === 'time', max = l.times[n - 1] || 1, rowH = 26, y = 6, o = '', per = R.per[V.l];
+  function X(s, e) { return byT ? x0 + (x1 - x0) * (e ? s.t1 : s.t0) / max : x0 + (x1 - x0) * (e ? s.b : s.a) / n; }
+  function ex(i) { return byT ? x0 + (x1 - x0) * l.times[i] / max : x0 + (x1 - x0) * (i + 0.5) / n; }
+  var top = y + 34 + (l.truth ? 26 : 0), bot = top + B.length * rowH;
+  o += byT ? axis(x0, x1, top, bot, max, 'Minutes since the learner’s first event') : txt((x0 + x1) / 2, bot + 20, 'Events in order (not clock time)', { a: 'middle', fill: css('--muted') });
+  o += txt(x0 - 10, y + 17, 'Tactic found', { a: 'end', w: 600 }) + strip(V.l, X, y, 26);
+  if (l.truth) { o += txt(x0 - 10, y + 46, 'Planted in sample', { a: 'end', fill: css('--muted') }); var a = 0; for (var i = 1; i <= n; i++) if (i === n || l.truth[i] !== l.truth[i - 1]) { var s = { a: a, b: i, t0: l.times[a], t1: l.times[Math.min(i, n - 1)] }, p = X(s, 0), w = Math.max(1, X(s, 1) - p - 2), nm = Sample.TACTICS[l.truth[a]].name; o += '<rect x="' + px(p) + '" y="' + (y + 33) + '" width="' + px(w) + '" height="19" rx="3" fill="' + css('--track') + '" data-tip="' + esc('Planted: ' + nm + '\n' + f1(s.t0) + ' to ' + f1(s.t1) + ' min') + '"/>'; if (w > nm.length * 5.6 + 8) o += '<g pointer-events="none">' + txt(p + 6, y + 46.5, nm, { s: 11 }) + '</g>'; a = i; } }
+  R.segs.forEach(function (s, j) { if (s.l === V.l) { var q = X(s, 0); o += '<rect x="' + px(q) + '" y="' + top + '" width="' + px(Math.max(1, X(s, 1) - q - 2)) + '" height="' + (bot - top) + '" fill="' + col(T.of[j]) + '" fill-opacity="0.1" data-tip="' + esc(segTip(s, T.of[j])) + '"/>'; } });
+  B.forEach(function (b, r) { var yy = top + r * rowH, d = ''; for (var i = 0; i < n; i++) if (l.codes[i] === r) d += 'M' + px(ex(i)) + ' ' + (yy + 5) + 'v' + (rowH - 10);
+    o += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + (yy + rowH) + '" y2="' + (yy + rowH) + '" stroke="' + css('--line') + '"/>' + txt(x0 - 10, yy + rowH / 2 + 4, b.length > 24 ? b.slice(0, 23) + '…' : b, { a: 'end' }) + (d ? '<path d="' + d + '" stroke="' + css('--ink') + '" stroke-opacity="0.55" stroke-width="1" fill="none" pointer-events="none"/>' : ''); });
+  var h = '<div class="vhead"><button data-step="-1" aria-label="Previous learner"' + (V.l ? '' : ' disabled') + '>‹</button><label>Learner <select id="pick">' + L.map(function (x, i) { return '<option value="' + i + '"' + (i === V.l ? ' selected' : '') + '>' + esc(x.id) + '</option>'; }).join('') + '</select></label><button data-step="1" aria-label="Next learner"' + (V.l < L.length - 1 ? '' : ' disabled') + '>›</button><span class="m">' + plural(n, 'event') + (l.group ? ', ' + esc(l.group) : '') + '</span><span class="sp"></span><label>Show by <select id="order"><option value="time">clock time</option><option value="event"' + (byT ? '' : ' selected') + '>event order</option></select></label></div>';
+  if (per.short) h += '<p class="stale">This learner has too few events to look for changes, so the whole session counts as one spell.</p>';
+  return h + legend() + svg(1000, bot + (byT ? 38 : 28), o, 'Tactics and behaviours over time for ' + l.id) +
+    '<p class="hint">Each tick is one event. The strip on top shows which tactic the learner was using, and every edge is a change of tactic.</p>' +
+    '<h3>Does the switching penalty matter here?</h3><p class="hint" style="margin-top:0">See how this learner’s changes move when the penalty is lower or higher. If the main edges stay put, you can trust them more.</p><div id="sens">' + (R.sens && R.sens[V.l] ? sensFig() : '<button id="sens-go">Compare penalties</button>') + '</div>';
+}
+function sensRun() {
+  var l = R.data.learners[V.l], me = V.l, res = R, b = ranWith.beta || 150, list = [0.25, 0.5, 1, 2, 4].map(function (f) { return Math.round(b * f); });
+  $('#sens').innerHTML = '<p class="hint">Working…</p>'; cancelRun();
+  runAll(list.map(function (x, i) { return { t: 'seg', i: i, codes: l.codes, opt: Object.assign(segOpt(ranWith), { beta: x }) }; }), function () { }, function (out) {
+    if (R !== res) return; R.sens = R.sens || {}; R.sens[me] = out.map(function (o, i) { return { beta: list[i], labels: o.labels }; }); if (V.tab === 'one' && V.l === me) $('#sens').innerHTML = sensFig();
+  }, function (m) { var e = $('#sens'); if (e) e.innerHTML = '<p class="status err">' + esc(m) + '</p>'; });
+}
+function sensFig() {
+  var l = R.data.learners[V.l], n = l.codes.length, max = l.times[n - 1] || 1, x0 = 170, x1 = 900, o = '', rows = R.sens[V.l], bot = rows.length * 24 + 4;
+  o += axis(x0, x1, 0, bot, max, 'Minutes since the learner’s first event');
+  rows.forEach(function (r, q) { var a = 0, c = 0, y = q * 24 + 4, cur = r.beta === ranWith.beta; for (var i = 1; i <= n; i++) if (i === n || r.labels[i] !== r.labels[i - 1]) { var p = x0 + (x1 - x0) * l.times[a] / max, e = x0 + (x1 - x0) * l.times[Math.min(i, n - 1)] / max; o += '<rect x="' + px(p) + '" y="' + y + '" width="' + px(Math.max(1, e - p - 2)) + '" height="16" rx="2" fill="' + css(cur ? '--accent' : '--muted') + '" fill-opacity="' + (cur ? 0.85 : 0.5) + '" data-tip="' + f1(l.times[a]) + ' to ' + f1(l.times[Math.min(i, n - 1)]) + ' min"/>'; a = i; c++; }
+    o += txt(x0 - 10, y + 12, 'Penalty ' + r.beta + (cur ? ' (current)' : ''), { a: 'end', w: cur ? 600 : 0 }) + txt(x1 + 8, y + 12, plural(c - 1, 'change'), { fill: css('--muted') }); });
+  return svg(1000, bot + 38, o, 'Changes found at five penalties').replace('data-fig ', '');
+}
+function viewAll() {
+  var L = R.data.learners, x0 = 120, x1 = 990, max = L.reduce(function (m, l) { return Math.max(m, l.times[l.times.length - 1]); }, 0) || 1, h = L.length > 60 ? 12 : 18, gap = 5, o = '', y = 4, ord = L.map(function (_, i) { return i; }), gs = R.data.groups, last = null;
+  if (gs) ord.sort(function (a, b) { return gs.indexOf(L[a].group) - gs.indexOf(L[b].group) || a - b; });
+  var body = ''; ord.forEach(function (li) { if (gs && gs.length > 1 && L[li].group !== last) { last = L[li].group; y += 16; body += txt(0, y, last, { w: 600 }); y += 8; } body += txt(x0 - 10, y + h / 2 + 4, L[li].id.length > 14 ? L[li].id.slice(0, 13) + '…' : L[li].id, { a: 'end', fill: css('--muted'), s: h < 14 ? 10 : 12 }) + strip(li, function (s, e) { return x0 + (x1 - x0) * (e ? s.t1 : s.t0) / max; }, y, h, li); y += h + gap; });
+  o = axis(x0, x1, 0, y, max, 'Minutes since each learner’s first event') + body;
+  return legend() + svg(1000, y + 38, o, 'Tactics over time for every learner') + '<p class="hint">Click a learner’s strip to see their behaviours.</p>';
+}
+function rangeFig(key, label) {   // box from quartile to quartile, line at the median, whiskers to 5% and 95%
+  var T = tactics(), x0 = 40, x1 = 480, vals = T.list.map(function (t) { return t[key]; }), max = Math.max.apply(null, vals.map(function (v) { return quant(v, 0.95); })) * 1.05 || 1, o = '', bot = T.list.length * 28 + 4;
+  o += axis(x0, x1, 0, bot, max, label);
+  vals.forEach(function (v, t) { var y = t * 28 + 18, q = [0.05, 0.25, 0.5, 0.75, 0.95].map(function (p) { return x0 + (x1 - x0) * quant(v, p) / max; }); o += txt(x0 - 10, y + 4, 'T' + (t + 1), { a: 'end', w: 600 }) + '<g data-tip="' + esc('T' + (t + 1) + ' ' + tname(t) + '\nMedian ' + f1(quant(v, 0.5)) + ' min\nMiddle half ' + f1(quant(v, 0.25)) + ' to ' + f1(quant(v, 0.75)) + ' min') + '"><rect x="' + x0 + '" y="' + (y - 13) + '" width="' + (x1 - x0) + '" height="26" fill="transparent"/><line x1="' + px(q[0]) + '" x2="' + px(q[4]) + '" y1="' + y + '" y2="' + y + '" stroke="' + col(t) + '" stroke-width="2"/><rect x="' + px(q[1]) + '" y="' + (y - 7) + '" width="' + px(Math.max(2, q[3] - q[1])) + '" height="14" rx="3" fill="' + col(t) + '"/><line x1="' + px(q[2]) + '" x2="' + px(q[2]) + '" y1="' + (y - 9) + '" y2="' + (y + 9) + '" stroke="' + css('--ink') + '" stroke-width="2"/></g>'; });
+  return '<svg' + (key === 'starts' ? ' data-fig' : '') + ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 ' + (bot + 38) + '" role="img" aria-label="' + esc(label) + '" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-size="12" style="display:block;width:100%">' + o + '</svg>';
+}
+function viewTactics() {
+  var T = tactics(), B = R.data.B, n = R.data.learners.length, dk = dark();
+  var cards = T.list.map(function (x, t) {
+    var bars = '', ord = x.mix.map(function (v, i) { return [v, i]; }).filter(function (v) { return v[0] >= 0.01; }).sort(function (a, b) { return b[0] - a[0]; });
+    ord.forEach(function (v, i) { var y = i * 21, w = 150 * v[0] / ord[0][0], nm = B[v[1]]; bars += txt(128, y + 13, nm.length > 20 ? nm.slice(0, 19) + '…' : nm, { a: 'end' }) + '<rect x="136" y="' + (y + 3) + '" width="' + px(Math.max(2, w)) + '" height="13" rx="3" fill="' + col(t) + '"/>' + txt(142 + w, y + 13, Math.round(v[0] * 100) + '%', { fill: css('--muted') }); });
+    var m = '', c = Math.min(24, 190 / B.length); x.tr.forEach(function (r, a) { r.forEach(function (v, b) { m += '<rect x="' + px(130 + b * c) + '" y="' + px(a * c) + '" width="' + px(c - 2) + '" height="' + px(c - 2) + '" rx="2" fill="' + (v < 0.005 ? css('--track') : '#257de0') + '" fill-opacity="' + (v < 0.005 ? 0.6 : f2(0.12 + 0.88 * v)) + '" data-tip="' + esc(B[a] + ' → ' + B[b] + '\n' + Math.round(v * 100) + '% of moves from ' + B[a]) + '"/>'; }); m += txt(122, a * c + c / 2 + 3, B[a].length > 20 ? B[a].slice(0, 19) + '…' : B[a], { a: 'end', s: 11 }); });
+    return '<div class="card"><div class="nm"><i class="sw" style="background:' + col(t) + '"></i><b>T' + (t + 1) + '</b><input type="text" data-tn="' + t + '" value="' + esc(tname(t)) + '" aria-label="Name for tactic ' + (t + 1) + '"></div><p>' + plural(x.segs.length, 'spell') + ', used by ' + x.perLearner.length + ' of ' + plural(n, 'learner') + '. Usually starts around minute ' + Math.round(x.med) + '.</p>' + (x.segs.length < 3 || x.perLearner.length < 3 ? '<p class="stale" style="color:var(--ink)">Too rare to call a shared tactic. It may be an outlier, so try fewer tactics.</p>' : '') + '<h3>Behaviours in this tactic</h3><svg viewBox="0 0 330 ' + ord.length * 21 + '" font-size="12">' + bars + '</svg><h3>What follows what (from row to column)</h3><svg viewBox="0 0 330 ' + px(B.length * c) + '" font-size="11">' + m + '</svg></div>';
+  }).join('');
+  return '<p class="hint" style="margin:0 0 12px">The starting names come from the most common behaviours. Rename each tactic once you have looked at what it contains. In the grids, columns follow the same order as rows, and darker means more often.</p><div class="cards">' + cards + '</div><div class="two" style="margin-top:18px"><div><h3>When each spell starts</h3>' + rangeFig('starts', 'Minutes since first event') + '</div><div><h3>Total time, for learners who use it</h3>' + rangeFig('perLearner', 'Minutes per learner') + '</div></div><p class="hint">Bars cover the middle half, the dark line is the median, and thin lines run from 5% to 95%.</p>';
+}
+function viewNumber() {
+  var r = R.tac.runs, x0 = 50, x1 = 985, y0 = 10, y1 = 210, o = '', lo = Math.min(0.4, Math.floor(Math.min.apply(null, r.map(function (q) { return q.stab - q.sd; })) * 10) / 10);
+  function X(k) { return x0 + 30 + (x1 - x0 - 60) * (k - 2) / Math.max(1, r.length - 1); } function Y(v) { return y1 - (y1 - y0) * (Math.max(lo, Math.min(1, v)) - lo) / (1 - lo); }
+  for (var v = Math.ceil(lo * 5) / 5; v <= 1.001; v += 0.2) o += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + px(Y(v)) + '" y2="' + px(Y(v)) + '" stroke="' + css('--line') + '"/>' + txt(x0 - 8, Y(v) + 4, v.toFixed(1), { a: 'end', fill: css('--muted') });
+  o += '<path d="' + r.map(function (q, i) { return (i ? 'L' : 'M') + px(X(q.K)) + ' ' + px(Y(q.stab)); }).join('') + '" fill="none" stroke="' + css('--accent') + '" stroke-width="2"/>';
+  r.forEach(function (q) { var x = px(X(q.K)), on = q.K === V.k; o += '<line x1="' + x + '" x2="' + x + '" y1="' + px(Y(q.stab - q.sd)) + '" y2="' + px(Y(q.stab + q.sd)) + '" stroke="' + css('--accent') + '" stroke-opacity="0.45" stroke-width="2"/><circle cx="' + x + '" cy="' + px(Y(q.stab)) + '" r="' + (on ? 7 : 5) + '" fill="' + css('--accent') + '" stroke="' + css('--panel') + '" stroke-width="2"/><rect x="' + (x - 24) + '" y="' + y0 + '" width="48" height="' + (y1 - y0 + 20) + '" fill="transparent" data-tip="' + esc(q.K + ' tactics\nRepeatability ' + f2(q.stab) + ' (SD ' + f2(q.sd) + ')') + '"' + (q.K <= MAX_TACTICS ? ' data-k="' + q.K + '" style="cursor:pointer"' : '') + '/>' + txt(X(q.K), y1 + 18, q.K, { a: 'middle', w: on ? 600 : 0, fill: css(on ? '--ink' : '--muted') }); });
+  o += txt((x0 + x1) / 2, y1 + 36, 'Number of tactics', { a: 'middle', fill: css('--muted') });
+  return '<h3 style="margin-top:0">How repeatable is the grouping?</h3><p class="hint" style="margin:0 0 8px">For each number of tactics, the spells are grouped again on 30 random subsets of 80%. A score near 1 means the same tactics come back each time. Starting from three, the suggestion is the largest number that stays at 0.9 or above before the score drops. Groupings where a tactic has fewer than three spells are passed over. If none reaches 0.9, it is simply the most repeatable one.</p>' + (Math.max.apply(null, r.map(function (q) { return q.stab; })) < 0.9 ? '<p class="stale">No number of tactics reaches 0.9 here, so the grouping is not very stable. More learners or a lower switching penalty may help.</p>' : '') + svg(1000, y1 + 42, o, 'Repeatability by number of tactics') +
+    '<div class="scroll"><table class="t"><thead><tr><th>Tactics</th><th>Repeatability (ARI)</th><th>SD</th><th>Smallest tactic</th><th>Silhouette</th><th>Inertia</th></tr></thead><tbody>' + r.map(function (q) { return '<tr class="' + (q.K === V.k ? 'on' : '') + '"><td>' + q.K + (q.K === R.tac.suggested ? ' (suggested)' : '') + '</td><td>' + f2(q.stab) + '</td><td>' + f2(q.sd) + '</td><td>' + plural(q.small, 'spell') + '</td><td>' + f2(q.sil) + '</td><td>' + Math.round(q.inertia).toLocaleString('en') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="hint">Click a point to see that number of tactics. Up to ' + MAX_TACTICS + ' can be shown.</p>';
+}
+function quality() {
+  return ['ticc'].concat(WINDOWS).map(function (k) { var q = R.per.map(function (p) { return p.quality && p.quality[k]; }).filter(Boolean), o = { k: k, learners: q.length }; ['n', 'align', 'z', 'precision', 'recall', 'f1'].forEach(function (m) { o[m] = q.length ? mean(q.map(function (x) { return x[m]; })) : null; }); return o; });
+}
+function viewCheck() {
+  var Q = quality(); function c(v, d) { return v == null ? '–' : d === 1 ? f1(v) : f2(v); }
+  return '<h3 style="margin-top:0">Do the changes fall where behaviour really shifts?</h3><p class="hint" style="margin:0 0 4px">This compares the changes found with simply cutting every session into equal blocks. The yardstick is a separate signal: how different the 10 events before a point are from the 10 after it. The strongest peaks in that signal count as real shifts.</p><div class="scroll"><table class="t"><thead><tr><th>Where sessions are cut</th><th>Cuts per learner</th><th>Alignment</th><th>Versus chance (z)</th><th>Precision</th><th>Recall</th><th>F1</th><th>Learners scored</th></tr></thead><tbody>' +
+    Q.map(function (q) { return '<tr class="' + (q.k === 'ticc' ? 'on' : '') + '"><td>' + (q.k === 'ticc' ? 'Changes found' : 'Every ' + q.k + ' minutes') + '</td><td>' + c(q.n, 1) + '</td><td>' + c(q.align) + '</td><td>' + c(q.z) + '</td><td>' + c(q.precision) + '</td><td>' + c(q.recall) + '</td><td>' + c(q.f1) + '</td><td>' + q.learners + '</td></tr>'; }).join('') + '</tbody></table></div><ul class="hint" style="padding-left:18px"><li><b>Precision:</b> the share of cuts that fall within 10 events of a real shift.</li><li><b>Recall:</b> the share of real shifts that have a cut nearby. Frequent cuts raise it by luck, so read it with precision.</li><li><b>Alignment:</b> how strong the shift is at the cuts, from 0 to 1. The z-score compares it with cuts placed at random.</li></ul><p class="hint">The yardstick has its own limits: it sees only sharp, local shifts. Values are averages across learners, and learners with no changes are not scored. No significance test is run.</p>';
+}
+
+/* ---------- export ---------- */
+function cell(v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function csvOf(rows) { return rows.map(function (r) { return r.map(cell).join(','); }).join('\n'); }
+function exportData(kind) {
+  var T = tactics(), L = R.data.learners, g = !!R.data.groups, rows;
+  if (kind === 'seg') { rows = [['learner', 'group', 'spell', 'tactic_id', 'tactic', 'start_min', 'end_min', 'duration_min', 'events']]; var c = {}; R.segs.forEach(function (s, j) { c[s.l] = (c[s.l] || 0) + 1; rows.push([L[s.l].id, L[s.l].group, c[s.l], 'T' + (T.of[j] + 1), tname(T.of[j]), s.t0.toFixed(3), s.t1.toFixed(3), s.dur.toFixed(3), s.b - s.a]); }); return csvOf(rows); }
+  if (kind === 'itna') { rows = [['learner', 'behaviour', 'start_min', 'end_min'].concat(g ? ['group'] : [])]; R.segs.forEach(function (s, j) { rows.push([L[s.l].id, tname(T.of[j]), s.t0.toFixed(3), s.t1.toFixed(3)].concat(g ? [L[s.l].group] : [])); }); return csvOf(rows); }
+  if (kind === 'ev') { rows = [['learner', 'group', 'minute', 'behaviour', 'tactic_id', 'tactic']]; R.segs.forEach(function (s, j) { for (var i = s.a; i < s.b; i++) rows.push([L[s.l].id, L[s.l].group, L[s.l].times[i].toFixed(3), R.data.B[L[s.l].codes[i]], 'T' + (T.of[j] + 1), tname(T.of[j])]); }); return csvOf(rows); }
+  return JSON.stringify({ tool: 'Tactic Finder (early version)', data: R.name, learners: L.length, behaviours: R.data.B, settings: { switching_penalty: ranWith.beta, window: ranWith.w, sparsity: ranWith.lambda, states_per_learner: ranWith.k || 'automatic, 2 to 8', automatic_choice: ranWith.score === 'bic' ? 'standard BIC' : 'BIC as in original TICC code', smoothing_events: ranWith.smooth }, tactics_shown: V.k, tactics_suggested: R.tac.suggested, tactic_names: T.list.map(function (_, t) { return tname(t); }), repeatability: R.tac.runs.map(function (r) { return { tactics: r.K, ari: +r.stab.toFixed(3), sd: +r.sd.toFixed(3), silhouette: +r.sil.toFixed(3), smallest_tactic_spells: r.small }; }), boundary_check: quality() }, null, 2);
+}
+function save(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); }
+function figure() {   // the open chart, with its legend and a solid background
+  var el = $('#view svg[data-fig]'); if (!el) return null; var vb = el.getAttribute('viewBox').split(' ').map(Number), T = tactics(), names = V.tab === 'num' ? [] : T.list.map(function (_, t) { return 'T' + (t + 1) + ' ' + tname(t); }), x = 10, y = 18, leg = '';
+  names.forEach(function (n, t) { var w = n.length * 6.6 + 34; if (x + w > vb[2]) { x = 10; y += 20; } leg += '<rect x="' + x + '" y="' + (y - 10) + '" width="12" height="12" rx="3" fill="' + col(t) + '"/>' + txt(x + 18, y, n); x += w; });
+  var top = names.length ? y + 16 : 8, H = vb[3] + top + 8;
+  return { w: vb[2], h: H, s: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vb[2] + ' ' + H + '" width="' + vb[2] + '" height="' + H + '" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-size="12"><rect width="100%" height="100%" fill="' + css('--panel') + '"/>' + leg + '<g transform="translate(0 ' + top + ')">' + el.innerHTML.replace(/ data-(tip|go|k)="[^"]*"/g, '') + '</g></svg>' };
+}
+function doExport(x) {
+  var base = 'tactics-' + (R.name.replace(/\.[a-z]+$/i, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'data'); $('#export').open = false;
+  if (x === 'svg' || x === 'png') {
+    var f = figure(); if (!f) { alert('This tab has no chart to save. Open One learner, All learners, Tactics or How many tactics.'); return; }
+    if (x === 'svg') { save(base + '-' + V.tab + '.svg', new Blob([f.s], { type: 'image/svg+xml' })); return; }
+    var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = f.w * 2; c.height = f.h * 2; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.toBlob(function (b) { save(base + '-' + V.tab + '.png', b); }); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.s); return;
+  }
+  var nm = { seg: 'segments.csv', itna: 'for-itna.csv', ev: 'events.csv', set: 'settings.json' }[x]; save(base + '-' + nm, new Blob([exportData(x)], { type: x === 'set' ? 'application/json' : 'text/csv' }));
+}
+
+/* ---------- settings ---------- */
+function writeSettings() { $('#beta').value = S.beta; $('#w').value = S.w; $('#lambda').value = S.lambda; $('#ks').value = String(S.k); $('#score').value = S.score; $('#smooth').value = S.smooth; }
+function readSettings() {
+  function num(id, lo, hi, d) { var v = parseFloat($(id).value); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
+  S = { beta: num('#beta', 0, 1e5, DEF.beta), w: Math.round(num('#w', 1, 6, DEF.w)), lambda: num('#lambda', 0.01, 1, DEF.lambda), k: +$('#ks').value, score: $('#score').value, smooth: Math.round(num('#smooth', 1, 20, DEF.smooth)) };
+  var ch = !!ranWith && Object.keys(S).some(function (k) { return S[k] !== ranWith[k]; }); $('#stale').hidden = !ch; $('#rerun').className = ch ? 'primary' : '';
+}
+
+/* ---------- events ---------- */
+function init() {
+  $('#file').addEventListener('change', function () { readFile(this.files[0]); this.value = ''; });
+  var dz = $('#drop'); ['dragover', 'dragenter'].forEach(function (e) { dz.addEventListener(e, function (v) { v.preventDefault(); dz.classList.add('over'); }); });
+  dz.addEventListener('dragleave', function () { dz.classList.remove('over'); }); dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); readFile(e.dataTransfer.files[0]); });
+  $('#paste-toggle').addEventListener('click', function () { var p = $('#paste'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) $('#data').focus(); });
+  $('#paste-go').addEventListener('click', function () { load($('#data').value, 'Pasted data'); });
+  $('#sample').addEventListener('click', loadSample);
+  $('#home').addEventListener('click', function (e) { e.preventDefault(); if (!$('#stage-run').hidden) cancelRun(); stage('start'); });
+  $('#back').addEventListener('click', function () { stage('start'); });
+  $$('[data-go-stage]').forEach(function (b) { b.addEventListener('click', function () { if (!$('#stage-run').hidden) cancelRun(); stage(b.getAttribute('data-go-stage')); }); });
+  ['learner', 'behaviour', 'start', 'group'].forEach(function (k) { $('#map-' + k).addEventListener('change', function () { idx[k] = +this.value; if (k === 'start') unit = guessUnit(tb, idx); truth = null; drawCheck(k === 'behaviour'); }); });
+  $('#map-unit').addEventListener('change', function () { unit = this.value; drawCheck(); }); $('#cutoff').addEventListener('change', function () { drawCheck(); });
+  $('#codes').addEventListener('change', function (e) { var a = e.target.getAttribute('data-ck'), b = e.target.getAttribute('data-cn'); if (a != null) codes[+a].keep = e.target.checked; if (b != null) codes[+b].name = e.target.value; drawCheck(); });
+  $('#run').addEventListener('click', run); $('#rerun').addEventListener('click', function () { readSettings(); run(); });
+  $('#cancel').addEventListener('click', function () { cancelRun(); stage(R ? 'explore' : 'check'); });
+  ['#beta', '#w', '#lambda', '#ks', '#score', '#smooth'].forEach(function (s) { $(s).addEventListener('input', readSettings); });
+  $('#reset').addEventListener('click', function () { S = Object.assign({}, DEF); writeSettings(); readSettings(); });
+  function setK(k) { V.k = k; $('#k').value = String(k); draw(); }
+  $('#k').addEventListener('change', function () { setK(+this.value); });
+  $('#tabs').addEventListener('click', function (e) { var t = e.target.getAttribute('data-tab'); if (t) { V.tab = t; draw(); } });
+  var v = $('#view');
+  v.addEventListener('click', function (e) { var g = e.target.getAttribute('data-go'), s = e.target.getAttribute('data-step'), k = e.target.getAttribute('data-k'); if (g != null) { V.l = +g; V.tab = 'one'; draw(); } else if (s) { V.l += +s; draw(); } else if (k) setK(+k); else if (e.target.id === 'sens-go') sensRun(); });
+  v.addEventListener('change', function (e) { if (e.target.id === 'pick') { V.l = +e.target.value; draw(); } else if (e.target.id === 'order') { V.order = e.target.value; draw(); } else { var t = e.target.getAttribute('data-tn'); if (t != null) { V.names[V.k + ':' + t] = e.target.value; e.target.value = tname(+t); } } });
+  v.addEventListener('mousemove', function (e) { var t = e.target.closest ? e.target.closest('[data-tip]') : null, p = $('#tip'); if (!t) { p.hidden = true; return; } p.textContent = t.getAttribute('data-tip'); p.hidden = false; var w = p.offsetWidth, h = p.offsetHeight; p.style.left = Math.max(6, Math.min(window.innerWidth - w - 8, e.clientX + 14)) + 'px'; p.style.top = (e.clientY + h + 24 > window.innerHeight ? e.clientY - h - 10 : e.clientY + 16) + 'px'; });
+  v.addEventListener('mouseleave', function () { $('#tip').hidden = true; }); window.addEventListener('scroll', function () { $('#tip').hidden = true; });
+  $$('[data-x]').forEach(function (b) { b.addEventListener('click', function () { doExport(b.getAttribute('data-x')); }); });
+  document.addEventListener('click', function (e) { var m = $('#export'); if (m.open && !m.contains(e.target)) m.open = false; });
+  $('#about-btn').addEventListener('click', function () { $('#about').showModal(); }); $('#about-close').addEventListener('click', function () { $('#about').close(); });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (!$('#stage-explore').hidden) draw(); });
+  writeSettings(); stage('start'); if (/[?&]sample\b/.test(location.search)) loadSample();
+}
+init();
+
+</script>
+</body>
+</html>

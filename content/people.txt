@@ -1,0 +1,270 @@
+# PEOPLE
+# Each entry is a few "Field: value" lines. Leave a blank line between entries.
+# Lines starting with # are notes and never appear on the site.
+#
+# To add someone, copy the lines below, remove the # signs and fill them in. Only Name and Group are needed.
+# People appear in the order they are listed here.
+#
+# Name: Full Name
+# Group: PhD scholar
+# Photo: full-name.jpg
+# Homepage: https://...
+# Scholar: https://scholar.google.com/...
+# LinkedIn: https://www.linkedin.com/in/...
+# Email: name@iitb.ac.in
+#
+# Group is one of: Lead, PhD scholar, M.Tech student, Staff, Alumni, M.Tech alumni, Past associate, Past intern
+# Photo is a file in static/img/people/. A square photo works best. Without one, the site shows initials.
+# Note is a short remark, such as "Ph.D. 2026". For Staff it is the job title.
+# M.Tech alumni also need a Year, and can have a Topic.
+#
+# When someone graduates, change their Group to Alumni or M.Tech alumni and add a Note or Year.
+
+Name: Dr. Ramkumar Rajendran
+Group: Lead
+Note: Associate Professor, Centre for Educational Technology
+Photo: ramkumar-rajendran.jpg
+Homepage: https://sites.google.com/view/ramkumarsweb/
+Scholar: https://scholar.google.com/citations?user=E3WJWwUAAAAJ&hl=en
+LinkedIn: https://www.linkedin.com/in/ramkumar-rajendran-06b61618/
+Email: ramkumar.rajendran@iitb.ac.in
+
+Name: Daevesh Singh
+Group: PhD scholar
+Photo: daevesh-singh.jpg
+Homepage: https://sites.google.com/view/daeveshsingh/home
+Scholar: https://scholar.google.com/citations?hl=en&user=2W3tZyIAAAAJ
+LinkedIn: https://www.linkedin.com/in/daevesh-singh-59b950100
+Email: daeveshsingh@gmail.com
+
+Name: Antony Prakash
+Group: PhD scholar
+Photo: antony-prakash.jpg
+Homepage: https://sites.google.com/view/antonyprakash/home
+Email: 204380004@iitb.ac.in
+
+Name: Indrayani Nishane
+Group: PhD scholar
+Photo: indrayani-nishane.jpg
+Scholar: https://scholar.google.com/citations?user=ylegFQMAAAAJ&hl=en
+LinkedIn: https://linkedin.com/in/indrayani-nishane-188a8a32
+Email: indrayani.nishane@iitb.ac.in
+
+Name: Amit Paikrao
+Group: PhD scholar
+Photo: amit-paikrao.jpg
+Scholar: https://scholar.google.com/citations?user=0CAHQr0AAAAJ&hl=en
+LinkedIn: https://www.linkedin.com/in/amit-paikrao-b0826046
+Email: amitpaikrao@iitb.ac.in
+
+Name: Vishwas Badhe
+Group: PhD scholar
+Photo: vishwas-badhe.jpg
+Scholar: https://scholar.google.com/citations?hl=en&user=U0NOWsIAAAAJ
+LinkedIn: https://www.linkedin.com/in/vishwas-p-badhe-7980b354/
+Email: vishwasbadhe@gmail.com
+
+Name: Pratiksha Virendra Patil
+Group: PhD scholar
+Photo: pratiksha-patil.jpg
+LinkedIn: https://www.linkedin.com/in/pratiksha-patil-77a824167/
+Email: Pratikshapatil3587@gmail.com
+
+Name: Jyoti Shaha
+Group: PhD scholar
+Photo: jyoti-shaha.jpg
+Scholar: https://scholar.google.com/citations?user=njq4DdQAAAAJ&hl=en
+LinkedIn: https://www.linkedin.com/in/jyoti-kolap-57593092/
+Email: kolapjyoti@gmail.com
+
+Name: Nisumba Soodhani K
+Group: PhD scholar
+Photo: nisumba-soodhani.jpg
+Scholar: https://scholar.google.com/citations?hl=en&user=GRoQLHwAAAAJ
+LinkedIn: https://linkedin.com/in/nisumba-soodhani
+Email: nisumba@gmail.com
+
+Name: Setu Maheshwari
+Group: PhD scholar
+Photo: setu-maheshwari.jpg
+Email: maheshwari.setu@gmail.com
+
+Name: Aditya Rajmane
+Group: PhD scholar
+Photo: aditya-rajmane.jpg
+Homepage: https://adityarajmane.com/
+LinkedIn: https://www.linkedin.com/in/adityarajmane/
+Email: aditya.rajmane@iitb.ac.in
+
+Name: Abhishek Kumar Rai
+Group: PhD scholar
+Photo: abhishek-rai.jpg
+Homepage: https://sites.google.com/view/abhishekkumarraisite/home
+LinkedIn: https://www.linkedin.com/in/rai-abhishek-kumar/
+Email: abhishek.rai@iitb.ac.in
+
+Name: Mrunmay Mete
+Group: M.Tech student
+
+Name: Siddharth Yadav
+Group: M.Tech student
+
+Name: Aadirath Singh
+Group: M.Tech student
+
+Name: Alaksander Jesus Gene
+Group: Staff
+Note: Software consultant
+
+Name: Dr. Debarshi Nath
+Group: Alumni
+Note: Ph.D. 2026
+Photo: debarshi-nath.jpg
+Homepage: https://sites.google.com/view/debarshi-nath/
+Scholar: https://scholar.google.com/citations?user=zhelUFgAAAAJ&hl=en
+LinkedIn: https://www.linkedin.com/in/debarshi-nath
+
+Name: Dr. Rumana Pathan
+Group: Alumni
+Note: Ph.D. 2024
+Photo: rumana-pathan.jpg
+Homepage: https://sites.google.com/view/rumanapathan/home
+Scholar: https://scholar.google.com/citations?user=MTsBhb4AAAAJ&hl=en
+LinkedIn: https://linkedin.com/in/rumana-pathan
+
+Name: Dr. Ashwin T S
+Group: Alumni
+Note: Postdoc, 2021–2023
+Photo: ashwin-ts.jpg
+Homepage: https://sites.google.com/view/ashwintudur/home
+Scholar: https://scholar.google.co.in/citations?user=fzRGk70AAAAJ
+LinkedIn: https://www.linkedin.com/in/ashwin-t-s-68353437/
+
+Name: Sachan Singh Chib
+Group: M.Tech alumni
+Year: 2026
+
+Name: Samarth Kumar
+Group: M.Tech alumni
+Year: 2026
+
+Name: Chandrangsu Biswas
+Group: M.Tech alumni
+Year: 2026
+
+Name: Mayur R Bhurle
+Group: M.Tech alumni
+Year: 2025
+
+Name: Suraj Tamboli
+Group: M.Tech alumni
+Year: 2025
+
+Name: Dipesh Sahu
+Group: M.Tech alumni
+Year: 2025
+
+Name: Tushar Patle
+Group: M.Tech alumni
+Year: 2025
+
+Name: Ashish Garg
+Group: M.Tech alumni
+Year: 2024
+
+Name: Gurudeo Thakare
+Group: M.Tech alumni
+Year: 2023
+
+Name: Aditya Panwar
+Group: M.Tech alumni
+Year: 2023
+
+Name: Bhagwan Kamble
+Group: M.Tech alumni
+Year: 2022
+Topic: Prediction and Personalization in MOOCs
+
+Name: Raj Gubrele
+Group: M.Tech alumni
+Year: 2022
+Topic: Personalized Learning for Banking Professional
+
+Name: Pratishta Negi
+Group: M.Tech alumni
+Year: 2021
+Topic: A Tutor: An ITS for Algebra
+Homepage: https://sites.google.com/view/pratishtha-negi
+
+Name: Mayank Sahu
+Group: M.Tech alumni
+Year: 2021
+Topic: Affect Detection Model for Complex Learning Environment
+Homepage: https://sites.google.com/view/mayanksahu/home
+
+Name: Deepak Pathak
+Group: M.Tech alumni
+Year: 2021
+Topic: Interaction of affect and feedback seeking
+
+Name: Moiz Essaji
+Group: Past associate
+
+Name: Laasya Vimal Ratna
+Group: Past associate
+
+Name: Kailas E K
+Group: Past associate
+
+Name: Akash Singh
+Group: Past associate
+
+Name: Vivek Sabanwar
+Group: Past associate
+
+Name: Nihar Sanda
+Group: Past associate
+
+Name: Unmesh Nag
+Group: Past associate
+
+Name: Danish Sheikh
+Group: Past associate
+
+Name: Pratiksha Kharde
+Group: Past associate
+
+Name: Anshul Pawaskar
+Group: Past associate
+Note: software consultant
+
+Name: Daichi Katsura
+Group: Past intern
+Note: exchange student, Hokkaido University
+
+Name: Urfa Shaikh
+Group: Past intern
+
+Name: Pratiksha Repaswal
+Group: Past intern
+
+Name: Abhay Lal
+Group: Past intern
+
+Name: Sneha
+Group: Past intern
+
+Name: Bhavik Dodda
+Group: Past intern
+
+Name: Saket Sontakke
+Group: Past intern
+
+Name: Yash Desai
+Group: Past intern
+
+Name: Madhuvan Anand
+Group: Past intern
+
+Name: Pankaj Gupta
+Group: Past intern

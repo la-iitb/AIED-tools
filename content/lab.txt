@@ -1,0 +1,21 @@
+# ABOUT THE LAB
+# Headline, research text, contact details and internships. Change the words after each colon.
+# Lines starting with # are notes and never appear on the site.
+# Research, Address and Internship email can be repeated, one line each.
+
+Headline: Understanding how people learn, to improve how they are taught
+Introduction: We analyse student learning data using AI, and build tools that enhance educational experiences.
+Research: Our research is in learning analytics for intelligent learning environments. Giving each learner the right content means modelling more than right and wrong answers, so learner models now include affective states, cognitive strategies and metacognition.
+Research: Our goal is to help novice learners work on complex decision-making problems. We study how these processes interact, and use multi-modal learning analytics to model how learners regulate their own learning.
+Topics: Learning analytics, self-regulated learning, AI in education, affective computing, educational data mining, intelligent learning environments, learner modelling, cognitive strategies, LLMs, collaborative learning, socially shared metacognitive regulation, motivation
+Contact: Prof. Ramkumar Rajendran
+Email: la.edtech.iitb@gmail.com
+LinkedIn: https://www.linkedin.com/company/la-lab-iitb/
+Address: Centre for Educational Technology, First Floor
+Address: Old CESE Building (opposite VMCC Building)
+Address: IIT Bombay, Mumbai 400076
+Map position: 19.133778,72.915077
+Internship information: https://docs.google.com/document/d/1vA8WGQeqH5y7fpT20cLUXXSaasucET8zLMSvYegtXBY/edit?usp=sharing
+Internship guidelines: https://docs.google.com/document/d/1LwvYAQLE9-eZDbaylV_l8il6BkzWf6FMwogIC3iLRTc/edit?usp=sharing
+Internship email: viswasbadhe@iitb.ac.in
+Internship email: daeveshsingh@iitb.ac.in

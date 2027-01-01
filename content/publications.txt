@@ -1,0 +1,358 @@
+# PUBLICATIONS
+# Each entry is a few "Field: value" lines. Leave a blank line between entries.
+# Lines starting with # are notes and never appear on the site.
+#
+# To add a paper, copy the lines below to the top of the list, remove the # signs and fill them in.
+# Papers are grouped by year on their own. Venue and Link can be left out.
+#
+# Title: Title of the paper
+# Authors: Surname, A., & Rajendran, R.
+# Year: 2027
+# Venue: Conference or journal, pages
+# Link: https://doi.org/...
+
+Title: Making Advanced Temporal Visualizations Accessible to Educators Using Generative AI
+Authors: Nath, D., Desai, Y., Rajendran, R., & Gašević, D.
+Year: 2026
+Venue: Artificial Intelligence in Education (AIED 2026), pp. 389–397. Springer
+Link: https://doi.org/10.1007/978-3-032-29760-0_43
+
+Title: Understanding the Triggers and Dynamics of Socially Shared Metacognitive Regulation in Teams with Divergent Outcomes
+Authors: Badhe, V., Rajendran, R., & Dasgupta, C.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/5951
+
+Title: Investigating the Impact of AI Generated Mnemonic Illustrations on Learning Japanese Kanji
+Authors: Bhurle, M., Badhe, V., & Rajendran, R.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/6002
+
+Title: Exploring Emotional Trajectories through Valence and Arousal in Open-Ended Math Learning Environments
+Authors: Desai, A., N_V_J_K, K., Gupta, P., Vanahalli, M., Rajendran, R., TS, A., & Biswas, G.
+Year: 2025
+Link: https://par.nsf.gov/biblio/10660268
+
+Title: EmotiCon: Enhancing Public Speaking Training with Context-Aware Feedback on Emotional Delivery
+Authors: Desai, Y., Kasiraju, P., Das, S., & Rajendran, R.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/6003
+
+Title: Vid2Log: A Machine Learning Approach to Structured Screen Activity Logging
+Authors: Dodda, B., Badhe, V., & Rajendran, R.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/6048
+
+Title: Balancing Contextualization and Generalization in Trace-based Measurement of Self-Regulated Learning: A Systematic Review of Theoretically Grounded Studies
+Authors: Nath, D., Fan, Y., Gašević, D., & Rajendran, R.
+Year: 2025
+Venue: Review of Educational Research
+Link: https://doi.org/10.3102/00346543251382238
+
+Title: Logged In and Mindset On: Log Data Based Insights on Engagement and Learnings in Programming CBLEs
+Authors: Nishane, I., Rajendran, R., & Iyer, S.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/5959
+
+Title: Enhancing Retrospective Think-Aloud Protocols with Eye-Gaze data
+Authors: Paikrao, A., Nath, D., Rajendran, R., & Mitra, R.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/5982
+
+Title: Identifying cognitive and metacognitive processes using retrospective and concurrent think-aloud protocols
+Authors: Pathan, R., Murthy, S., & Rajendran, R.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/5920
+
+Title: Evaluating the effectiveness of immersive VR on performance and user experience in STEM learning: A media-comparison study
+Authors: Prakash, A., & Rajendran, R.
+Year: 2025
+Venue: Education and Information Technologies
+Link: https://doi.org/10.1007/s10639-025-13848-3
+
+Title: Identifying and Fostering Self-regulated Learning Among Computer Programmers Using Artificial Intelligence Systems
+Authors: Rajmane, A., Rajendran, R., & Sharma, K.
+Year: 2025
+Venue: Artificial Intelligence in Education (AIED 2025), Doctoral Consortium, vol. 2590, pp. 316–321. Springer
+Link: https://doi.org/10.1007/978-3-031-99261-2_30
+
+Title: QUAiL: A Web-Based Qualitative Analysis Tool for Textual Data
+Authors: Sontakke, S., Badhe, V., Paikrao, A., & Rajendran, R.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/6049
+
+Title: Persistence in Electronic-Making Projects: A Socio-Cognitive Perspective
+Authors: Soodhani, N., Rajendran, R., & Iyer, S.
+Year: 2025
+Venue: International Conference on Computers in Education (ICCE)
+Link: https://library.apsce.net/index.php/ICCE/article/view/5952
+
+Title: How Do Learners Read the Content in a Multi-source Reading-to-Write Task?–A Multimodal Study
+Authors: Nath, D., Gašević, D., Fan, Y., & Rajendran, R.
+Year: 2025
+Venue: Artificial Intelligence in Education (AIED 2025), pp. 293–300. Springer
+Link: https://doi.org/10.1007/978-3-031-98462-4_37
+
+Title: Decoding Learner Behavior in Virtual Reality Education: Insights from Epistemic Network Analysis and Differential Sequence Mining
+Authors: Prakash, A., & Rajendran, R.
+Year: 2025
+Venue: IEEE Transactions on Visualization and Computer Graphics, 31(5), 2675–2683
+Link: https://doi.org/10.1109/TVCG.2025.3549899
+
+Title: Multisensor Dataset of South Asian Post-Graduate Students Working on Mental Rotation Tasks
+Authors: Ashwin, T. S., Ranganath, S., Khanikar, K., Khan, K., Rajendran, R., & Mitra, R.
+Year: 2025
+Venue: Scientific Data, 12, 563
+Link: https://doi.org/10.1038/s41597-025-04865-5
+
+Title: Enhancing data analysis and programming skills through structured prompt training: The impact of generative AI in engineering education
+Authors: Garg, A., Soodhani, K. N., & Rajendran, R.
+Year: 2025
+Venue: Computers and Education: Artificial Intelligence, 8, 100380
+Link: https://doi.org/10.1016/j.caeai.2025.100380
+
+Title: Investigating the Impact of Metacognitive Prompts on Strategy and Problem-Solving in Circuit Analysis in a Computer-Based Learning Environment
+Authors: Shaha, J.
+Year: 2025
+Venue: Learning Analytics & Knowledge (LAK25), Doctoral Consortium
+
+Title: Turning real-time analytics into adaptive scaffolds for self-regulated learning using generative artificial intelligence
+Authors: Li, T., Nath, D., Cheng, Y., Fan, Y., Li, X., Raković, M., … & Gašević, D.
+Year: 2025
+Venue: Learning Analytics & Knowledge (LAK25), pp. 667–679
+Link: https://doi.org/10.1145/3706468.3706559
+
+Title: Analysing Learner Strategies in Programming Using Clickstream Data
+Authors: Singh, D. K., Nishane, I., & Rajendran, R.
+Year: 2024
+Venue: CSEDU (2), pp. 87–96
+Link: https://doi.org/10.5220/0012636500003693
+
+Title: The Impact of Structured Prompt-Driven Generative AI on Learning Data Analysis in Engineering Students
+Authors: Garg, A., & Rajendran, R.
+Year: 2024
+Venue: CSEDU (2), pp. 270–277
+Link: https://doi.org/10.5220/0012693000003693
+
+Title: Unraveling Learner Self-Efficacy in the Electronic Making: Insights from Interaction Analysis, Self-Reports, and Interview
+Authors: Soodhani, N. K., V, A., Saxena, A., & Rajendran, R.
+Year: 2024
+Venue: International Conference of the Learning Sciences (ICLS 2024), pp. 1454–1457
+Link: https://doi.org/10.22318/icls2024.681581
+
+Title: CTAM4SRL: A Consolidated Temporal Analytic Method for Analysis of Self-Regulated Learning
+Authors: Nath, D., Gašević, D., Fan, Y., & Rajendran, R.
+Year: 2024
+Venue: Learning Analytics & Knowledge (LAK ’24), pp. 645–655
+Link: https://doi.org/10.1145/3636555.3636926
+
+Title: A Systematic Review of Intelligent Tutoring Systems based on Gross Body Movement Detected using Computer Vision
+Authors: Ashwin, T. S., Prakash, V., & Rajendran, R.
+Year: 2023
+Venue: Computers and Education: Artificial Intelligence, 100125
+Link: https://www.sciencedirect.com/science/article/pii/S2666920X23000048
+
+Title: Investigating behavioral patterns of procrastinators in a Wiki-based activity
+Authors: Garg, A., & Rajendran, R.
+Year: 2023
+Venue: Education and Information Technologies, 28, 16705–16721
+Link: https://doi.org/10.1007/s10639-023-11893-4
+
+Title: Investigating teams’ Socially Shared Metacognitive Regulation (SSMR) and transactivity in project-based computer-supported collaborative learning environment
+Authors: Badhe, V., Dasgupta, C., & Rajendran, R.
+Year: 2023
+Venue: Educational Data Mining (EDM 2023)
+
+Title: Investigating Interaction Behaviors of Learners in VR Learning Environment
+Authors: Prakash, A., Shaikh, D. S., & Rajendran, R.
+Year: 2023
+Venue: IEEE VR Abstracts and Workshops (VRW 2023), pp. 931–932
+Link: https://doi.org/10.1109/VRW58643.2023.00308
+
+Title: [DC] Investigating student’s learning processes in a Virtual Reality learning environment by analyzing their interaction behavior
+Authors: Prakash, A.
+Year: 2023
+Venue: IEEE VR Abstracts and Workshops (VRW 2023), pp. 995–996
+Link: https://doi.org/10.1109/VRW58643.2023.00340
+
+Title: Investigating the Impact of the Mindset of the Learners on Their Behaviour in a Computer-Based Learning Environment
+Authors: Nishane, I., Rajendran, R., & Iyer, S.
+Year: 2023
+Venue: Artificial Intelligence in Education (AIED 2023), pp. 169–174. Springer
+
+Title: Catalyzing Python Learning: Assessing an LLM-based Conversational Agent
+Authors: Singh, D., Nishane, I., & Rajendran, R.
+Year: 2023
+Venue: International Conference on Computers in Education (ICCE 2023)
+Link: https://doi.org/10.58459/icce.2023.1478
+
+Title: Analyzing the impact of metacognition prompts on learning in CBLE
+Authors: Shaha, J., & Rajendran, R.
+Year: 2023
+Venue: Educational Data Mining (EDM 2023), pp. 561–563
+
+Title: Preserving Privacy of Face and Facial Expression in Computer Vision Data Collected in Learning Environments
+Authors: Ashwin, T. S., & Rajendran, R.
+Year: 2023
+Venue: Artificial Intelligence in Education (AIED 2023), Tokyo
+Link: https://doi.org/10.1007/978-3-031-36336-8_87
+
+Title: DLOT: An open-source application to assist human observers
+Authors: Ashwin, T. S., Shafi, S. D., & Rajendran, R.
+Year: 2023
+Venue: International Conference on Computers in Education (ICCE 2023), Matsue
+Link: https://doi.org/10.58459/icce.2023.1019
+
+Title: Students’ Point Of View of Real Life Project Based Learning
+Authors: Soodhani, N. K., et al.
+Year: 2023
+Venue: Technology for Education (T4E 2023)
+
+Title: Does learner mindset matter while learning programming in a computer-based learning environment?
+Authors: Nishane, I., Singh, D., Rajendran, R., & Iyer, S.
+Year: 2023
+Venue: IEEE Technology for Education (T4E 2023), Mumbai
+
+Title: Unveiling Learners’ Interaction Behavior in Virtual Reality Learning Environment
+Authors: Prakash, A., & Rajendran, R.
+Year: 2023
+Venue: International Conference on Computers in Education (ICCE 2023)
+Link: https://doi.org/10.58459/icce.2023.1022
+
+Title: A Temporal Model of Learner Behavior in an Immersive Virtual Reality Learning Environment Using Process Mining
+Authors: Prakash, A., & Rajendran, R.
+Year: 2023
+Venue: IEEE Technology for Education (T4E 2023)
+
+Title: Virtual Reality and Embodied Learning: Unraveling the Relationship via Dynamic Learner Behavior
+Authors: Prakash, A., & Rajendran, R.
+Year: 2023
+Venue: International Conference on Computers in Education (ICCE 2023), Matsue
+Link: https://doi.org/10.58459/icce.2023.1412
+
+Title: Ethical Challenges and Best Practices for Transparency in AIED: A Literature Review and Learner Centric Guidelines
+Authors: Rai, R. D., Pawar, M., & Rajendran, R.
+Year: 2023
+Venue: International Conference on Computers in Education (ICCE 2023)
+Link: https://doi.org/10.58459/icce.2023.1438
+
+Title: Fostering Interaction in Computer-Supported Collaborative Learning Environment
+Authors: Patil, P., Ashwin, T. S., & Rajendran, R.
+Year: 2023
+Venue: Educational Data Mining (EDM 2023)
+
+Title: Exploring students’ learning processes by logging and analyzing their interaction behavior in a virtual reality learning environment
+Authors: Prakash, A.
+Year: 2023
+Venue: Educational Data Mining (EDM 2023), pp. 543–547
+
+Title: Analyzing Team Cognition and Combined Efficacy In Makerspaces Using Multimodal Data
+Authors: Soodhani, N. K.
+Year: 2023
+Venue: Educational Data Mining (EDM 2023), pp. 557–560
+
+Title: PyGuru: A Programming Environment to Facilitate Measurement of Cognitive Engagement
+Authors: Singh, D., Subramaniam, H., & Rajendran, R.
+Year: 2022
+Link: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=2W3tZyIAAAAJ&citation_for_view=2W3tZyIAAAAJ:W7OEmFMy1HYC
+
+Title: Audio Feature based Monotone Detection and Affect Analysis for Teachers
+Authors: Ashwin, T. S., & Rajendran, R.
+Year: 2022
+Venue: IEEE Region 10 Symposium (TENSYMP 2022)
+Link: https://doi.org/10.1109/TENSYMP54529.2022.9864393
+
+Title: A literature review of modelling SRL using trace data
+Authors: Pathan, R., Rajendran, R., & Murthy, S.
+Year: 2022
+Venue: EdArXiv
+Link: https://edarxiv.org/j326y/
+
+Title: Identifying Metacognitive Processes Using Trace Data in an Open-Ended Problem-Solving Learning Environment
+Authors: Pathan, R., Singh, D., Murthy, S., & Rajendran, R.
+Year: 2022
+Venue: Intelligent Tutoring Systems (ITS 2022), pp. 213–226. Springer
+Link: https://link.springer.com/chapter/10.1007/978-3-031-09680-8_21
+
+Title: Mechanism to Capture Learners’ Interactions in Virtual Reality Learning Environment
+Authors: Prakash, A., & Rajendran, R.
+Year: 2022
+Venue: Advanced Learning Technologies (ICALT 2022), pp. 335–337. IEEE
+Link: https://ieeexplore.ieee.org/abstract/document/9853798/
+
+Title: From Hello to Bye-Bye: Churn Prediction in English Language Learning App
+Authors: Singh, D., Pathan, R., Banerjee, G., & Rajendran, R.
+Year: 2021
+Venue: International Conference on Computers in Education (ICCE 2021), pp. 212–220
+Link: https://icce2021.apsce.net/wp-content/uploads/2021/12/ICCE2021-Vol.I-PP.-212-220.pdf
+
+Title: A Coding Mechanism for Analysis of SRL Processes in an Open-Ended Learning Environment
+Authors: Pathan, R., Murthy, S., & Rajendran, R.
+Year: 2021
+Venue: International Conference on Computers in Education (ICCE 2021), pp. 99–104
+Link: https://icce2021.apsce.net/wp-content/uploads/2021/12/ICCE2021-Vol.I-PP.-99-104.pdf
+
+Title: Learning about learners: Understanding learner behaviours in software conceptual design TELE
+Authors: Nishane, I., Sabanwar, V., Lakshmi, T. G., Singh, D. K., & Rajendran, R.
+Year: 2021
+Venue: Advanced Learning Technologies (ICALT 2021)
+Link: https://ieeexplore.ieee.org/abstract/document/9499788
+
+Title: Unravelling Learner Interaction Strategies in VeriSIM for Software Design Diagrams
+Authors: Satavlekar, S., Nath, D., Priyadarshini, R., Prasad, P., Singh, D. K., & Rajendran, R.
+Year: 2021
+Venue: Advanced Learning Technologies (ICALT 2021)
+Link: https://ieeexplore.ieee.org/document/9499843
+
+Title: Mechanism to capture learner’s interaction in VR-based learning environment: design and application
+Authors: Pathan, R., Rajendran, R., & Murthy, S.
+Year: 2020
+Venue: Smart Learning Environments, 7(1), 1–15
+Link: https://slejournal.springeropen.com/articles/10.1186/s40561-020-00143-6
+
+Title: Learning Analytics for Humanities and Design Education
+Authors: Majumdar, R., Bakilapadavu, G., Rajendran, R., Sahasrabudhe, S., Flanagan, B., Chen, M., & Ogata, H.
+Year: 2020
+Venue: International Conference on Computers in Education (ICCE 2020), vol. 2, pp. 154–156
+
+Title: Impact of Gender on Motivation, Engagement and Interaction Behavior in Mobile assisted learning of English
+Authors: Rajendran, R., Banerjee, G., Pathak, D., & Sivamohan, S.
+Year: 2020
+Venue: Advanced Learning Technologies (ICALT 2020), pp. 230–232. IEEE
+Link: https://doi.org/10.1109/icalt49669.2020.00075
+
+Title: Multilevel Learner Modeling in Training Environments for Complex Decision Making
+Authors: Biswas, G., Rajendran, R., Mohammed, N., Goldberg, B. S., Sottilare, R. A., Brawner, K., & Hoffman, M.
+Year: 2019
+Venue: IEEE Transactions on Learning Technologies
+Link: https://doi.org/10.1109/tlt.2019.2923352
+
+Title: How are students’ emotions related to the accuracy of cognitive and metacognitive processes during learning with an intelligent tutoring system?
+Authors: Taub, M., Azevedo, R., Rajendran, R., Cloude, E. B., Biswas, G., & Price, M. J.
+Year: 2019
+Venue: Learning and Instruction
+
+Title: Personalized affective feedback to address students frustration in ITS
+Authors: Rajendran, R., Iyer, S., & Murthy, S.
+Year: 2019
+Venue: IEEE Transactions on Learning Technologies, 12(1), 87–97
+Link: https://doi.org/10.1109/tlt.2018.2807447
+
+Title: Capturing Learner Interaction in Computer-Based Learning Environment: Design and Application
+Authors: Pathan, R., Shaikh, U., & Rajendran, R.
+Year: 2019
+Venue: IEEE Technology for Education (T4E 2019), pp. 146–153
+Link: https://ieeexplore.ieee.org/abstract/document/8983694/
+
+Title: What Factors Affect a Primary Student’s Performance?
+Authors: Singh, A., Mohan, S., Singhal, V., Krishnan, R., & Rajendran, R.
+Year: 2019
+Venue: IEEE Technology for Education (T4E 2019), pp. 286–287
+Link: https://doi.org/10.1109/t4e.2019.00077

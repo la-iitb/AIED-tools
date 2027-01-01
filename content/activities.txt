@@ -1,0 +1,99 @@
+# ACTIVITIES
+# Each entry is a few "Field: value" lines. Leave a blank line between entries.
+# Lines starting with # are notes and never appear on the site.
+#
+# To add one, copy the lines below, remove the # signs and fill them in. Only Type and Title are needed.
+# Entries appear in the order they are listed here.
+#
+# Type: Project
+# Title: Name of the project
+# Detail: Sponsor or other details
+# When: Jan 2027 – Dec 2028
+# Link: https://...
+#
+# Type is one of: Course, Workshop, Project, Talk
+
+Type: Course
+Title: ET 605: Adaptive Tutoring Systems
+Detail: Also a CDEEP course
+When: 2019–2022, 2025
+Link: http://www.cdeep.iitb.ac.in/
+
+Type: Course
+Title: ET 610: Learning Analytics and Educational Data Mining
+Detail: Also an NPTEL course
+When: 2019–present
+Link: https://onlinecourses.nptel.ac.in/noc20_cs89/preview
+
+Type: Course
+Title: ET 617: Education Application Design
+When: 2025
+
+Type: Course
+Title: ET 618: Self-Regulation in Technology Enhanced Learning
+When: 2020
+
+Type: Workshop
+Title: Generative AI Agents & Workflow Automation
+Detail: NPTEL+ hands-on workshop
+Link: https://sites.google.com/iitb.ac.in/genaiworkshop/home
+
+Type: Workshop
+Title: Artificial Intelligence in Education
+Detail: Asian Universities Alliance overseas study programme, summer course 2022, with TAs Antony Prakash and Debarshi Nath
+Link: https://sites.google.com/iitb.ac.in/aied-aua/home
+
+Type: Workshop
+Title: AIED winter and summer school
+Detail: For international students, December 2021 and April 2022
+
+Type: Project
+Title: Enhancing AI education between India and Norway (INNOAIED)
+Detail: UGC, India and Norway
+When: Jan 2025 – Dec 2027
+
+Type: Project
+Title: Personalized Learning Environment using GenAI
+Detail: SBI Data Hub, IIT Bombay
+When: Apr 2024 – Mar 2026
+
+Type: Project
+Title: Analysis of AI Bot–Learner Interactions in the Classroom
+Detail: Shantilal Sanghvi Foundation / Shikha Academy
+
+Type: Project
+Title: Affectbots: Affect Aware Video Bots for Course Content Delivery in Higher Education
+Detail: Project TDP-3/2023/SE/008, ₹49,56,000
+When: 18 months
+
+Type: Project
+Title: Digital Learning Solution Analytics
+Detail: Kotak Education Foundation
+When: 2023 – 2024
+
+Type: Project
+Title: Modeling User’s Self-Regulated Learning Behaviour using Multi-Modal Learning Analytics
+Detail: IIT Bombay IRCC research internship grant
+When: 2018 – 2023
+
+Type: Talk
+Title: Consultancy to the SCERT Uttarakhand team at IIT Bombay.
+When: January 2025
+
+Type: Talk
+Title: Dr. Ashwin T S gave a keynote at Faculty Conclave 2023, KLE Technological University, Hubli.
+When: January 2023
+
+Type: Talk
+Title: Prof. Ramkumar, Daevesh and Ashwin ran two sessions in the IGNOU short-term programme on designing and developing online courses.
+When: October 2022
+
+Type: Talk
+Title: Prof. Ramkumar, Daevesh, Indrayani, Antony and Ashwin spoke at FLAME University on using multi-modal learning analytics to understand self-regulated learning.
+
+Type: Talk
+Title: Rumana Pathan led a workshop on modelling-based estimation problem-solving with MEttLE at PCCE Goa.
+Link: https://pccegoa.edu.in/
+
+Type: Talk
+Title: Antony Prakash’s framework for teaching leadership skills and cross-domain thinking in virtual reality was accepted in the AECT Design and Development Competition.
